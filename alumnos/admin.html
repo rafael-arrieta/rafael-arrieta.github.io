@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <title>Panel del profe · Rafael Arrieta</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="stylesheet" href="portal.css" />
+    </head>
+    <body class="portal">
+        <header class="header is-scrolled">
+            <div class="container header__inner">
+                <a href="../index.html" class="logo">
+                    <span class="logo__mark" aria-hidden="true">♪</span>
+                    <span>Panel del profe</span>
+                </a>
+                <div class="portal-actions" id="acciones" hidden>
+                    <span class="save-state" id="estado"></span>
+                    <button class="btn btn--small" id="btn-publicar" disabled>Publicar cambios</button>
+                    <button class="btn btn--small btn--ghost" id="btn-salir">Salir</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container portal-main admin" id="admin">
+            <p class="loading">Cargando…</p>
+        </main>
+
+        <div class="toast" id="toast" role="status" hidden></div>
+
+        <script src="config.js"></script>
+        <script src="common.js"></script>
+        <script src="cifrado.js"></script>
+        <script src="github.js"></script>
+        <script src="admin.js"></script>
+    </body>
+</html>

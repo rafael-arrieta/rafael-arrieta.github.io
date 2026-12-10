@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Volante · Clases de música · Rafael Arrieta</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400;1,9..144,600&family=Manrope:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /*
+             * Hoja A4 con 4 volantes de 10 x 14,85 cm.
+             * Para imprimir: Ctrl+P → Destino "Guardar como PDF" o tu impresora,
+             * Tamaño A4, Márgenes "Ninguno", Escala 100 %, y tildá "Gráficos de fondo".
+             */
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            :root {
+                --paper: #f5efe3;
+                --ink: #1f1b16;
+                --ink-soft: #5a5146;
+                --green: #24392e;
+                --accent: #c4552f;
+                --mustard: #e3a93b;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body {
+                font-family: "Manrope", system-ui, sans-serif;
+                color: var(--ink);
+                background: #8b8478;
+            }
+
+            /* ---------- Hoja ---------- */
+            .sheet {
+                width: 210mm;
+                height: 297mm;
+                margin: 10mm auto;
+                padding: 0 5mm;
+                background: #fff;
+                display: grid;
+                grid-template-columns: 100mm 100mm;
+                grid-template-rows: 148.5mm 148.5mm;
+                position: relative;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+            }
+
+            /* líneas de corte */
+            .sheet::before,
+            .sheet::after {
+                content: "";
+                position: absolute;
+                border: 0 dashed #c9c2b6;
+            }
+
+            .sheet::before {
+                left: 105mm;
+                top: 0;
+                bottom: 0;
+                border-left-width: 0.2mm;
+            }
+
+            .sheet::after {
+                top: 148.5mm;
+                left: 0;
+                right: 0;
+                border-top-width: 0.2mm;
+            }
+
+            @media print {
+                body {
+                    background: none;
+                }
+                .sheet {
+                    margin: 0;
+                    box-shadow: none;
+                }
+                .hint {
+                    display: none;
+                }
+            }
+
+            .hint {
+                text-align: center;
+                color: #fff;
+                font-size: 14px;
+                padding-top: 16px;
+            }
+
+            /* ---------- Volante ---------- */
+            .flyer {
+                padding: 4mm;
+                position: relative;
+                z-index: 1;
+            }
+
+            .panel {
+                height: 100%;
+                border-radius: 3mm;
+                overflow: hidden;
+                background: var(--paper);
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* parte de arriba */
+            .top {
+                position: relative;
+                background: var(--green);
+                color: var(--paper);
+                padding: 7mm 6mm 6mm;
+                overflow: hidden;
+            }
+
+            .record {
+                position: absolute;
+                width: 44mm;
+                height: 44mm;
+                top: -11mm;
+                right: -12mm;
+                border-radius: 50%;
+                background: repeating-radial-gradient(circle, #1a1714 0 0.35mm, #2b2722 0.35mm 0.7mm);
+                display: grid;
+                place-items: center;
+            }
+
+            .record::before {
+                content: "";
+                width: 15mm;
+                height: 15mm;
+                border-radius: 50%;
+                background: var(--accent);
+                box-shadow: inset 0 0 0 6.5mm var(--accent), inset 0 0 0 7.5mm var(--paper);
+            }
+
+            .eyebrow {
+                position: relative;
+                font-size: 6.5pt;
+                font-weight: 800;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--mustard);
+                margin-bottom: 4mm;
+            }
+
+            h1 {
+                position: relative;
+                font-family: "Fraunces", Georgia, serif;
+                font-weight: 600;
+                font-size: 27pt;
+                line-height: 1;
+                letter-spacing: -0.01em;
+                margin-bottom: 2.5mm;
+            }
+
+            .instruments {
+                position: relative;
+                font-family: "Fraunces", Georgia, serif;
+                font-style: italic;
+                font-weight: 400;
+                font-size: 14.5pt;
+                line-height: 1.2;
+                color: var(--mustard);
+            }
+
+            /* teclado */
+            .keys {
+                display: flex;
+                height: 8mm;
+                gap: 0.35mm;
+                padding: 0 0.35mm;
+                background: var(--ink);
+            }
+
+            .keys span {
+                flex: 1;
+                background: #fbf8f1;
+                border-radius: 0 0 0.6mm 0.6mm;
+                position: relative;
+            }
+
+            .keys span:nth-child(7n + 1)::after,
+            .keys span:nth-child(7n + 2)::after,
+            .keys span:nth-child(7n + 4)::after,
+            .keys span:nth-child(7n + 5)::after,
+            .keys span:nth-child(7n + 6)::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                right: -32%;
+                width: 62%;
+                height: 58%;
+                background: var(--ink);
+                border-radius: 0 0 0.5mm 0.5mm;
+                z-index: 1;
+            }
+
+            .keys span:last-child::after {
+                display: none;
+            }
+
+            /* parte de abajo */
+            .bottom {
+                flex: 1;
+                padding: 5mm 6mm 5mm;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .points {
+                list-style: none;
+                display: grid;
+                gap: 2mm;
+                font-size: 8.6pt;
+                font-weight: 600;
+                line-height: 1.3;
+            }
+
+            .points li {
+                display: flex;
+                gap: 2mm;
+                align-items: baseline;
+            }
+
+            .points li::before {
+                content: "";
+                flex-shrink: 0;
+                width: 1.6mm;
+                height: 1.6mm;
+                border-radius: 50%;
+                background: var(--accent);
+                transform: translateY(-0.2mm);
+            }
+
+            .extra {
+                margin: 4mm 0 4mm;
+                padding: 2.6mm 3mm;
+                border-left: 0.8mm solid var(--mustard);
+                background: #ece3d2;
+                border-radius: 0 1.5mm 1.5mm 0;
+                font-size: 7.4pt;
+                line-height: 1.35;
+                color: var(--ink-soft);
+            }
+
+            .extra strong {
+                color: var(--ink);
+            }
+
+            .contact {
+                margin-top: auto;
+                display: flex;
+                align-items: center;
+                gap: 4mm;
+                padding-top: 3.5mm;
+                border-top: 0.25mm solid rgba(31, 27, 22, 0.15);
+            }
+
+            .qr {
+                flex-shrink: 0;
+                width: 24mm;
+                height: 24mm;
+                padding: 1.5mm;
+                background: #fff;
+                border-radius: 1.5mm;
+            }
+
+            .qr svg {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+
+            .name {
+                font-family: "Fraunces", Georgia, serif;
+                font-weight: 600;
+                font-size: 12pt;
+                line-height: 1.1;
+                margin-bottom: 1.2mm;
+            }
+
+            .phone {
+                font-size: 10.5pt;
+                font-weight: 800;
+                color: var(--accent);
+                line-height: 1.2;
+            }
+
+            .ig {
+                font-size: 7.5pt;
+                font-weight: 600;
+                color: var(--ink-soft);
+                margin-top: 0.5mm;
+            }
+
+            .scan {
+                font-size: 6.3pt;
+                color: var(--ink-soft);
+                margin-top: 1.5mm;
+            }
+        </style>
+    </head>
+    <body>
+        <p class="hint">Vista previa · Ctrl+P → A4, márgenes "Ninguno", escala 100 %, con "Gráficos de fondo"</p>
+
+        <div class="sheet" id="sheet"></div>
+
+        <template id="flyer">
+            <div class="flyer">
+                <div class="panel">
+                    <div class="top">
+                        <div class="record"></div>
+                        <p class="eyebrow">Clases particulares · Recoleta</p>
+                        <h1>Aprendé<br />a tocar</h1>
+                        <p class="instruments">guitarra, piano, bajo,<br />ukelele y teclado.</p>
+                    </div>
+
+                    <div class="keys">
+                        <span></span><span></span><span></span><span></span><span></span><span></span
+                        ><span></span><span></span><span></span><span></span><span></span><span></span
+                        ><span></span><span></span>
+                    </div>
+
+                    <div class="bottom">
+                        <ul class="points">
+                            <li>Para chicos y grandes, desde cero o para retomar</li>
+                            <li>Con los temas que te gustan</li>
+                            <li>Por Anchorena y Beruti, a domicilio u online</li>
+                            <li>La primera clase es para conocernos</li>
+                        </ul>
+
+                        <p class="extra">
+                            <strong>Además:</strong> grabación en Reaper y partituras en MuseScore.
+                        </p>
+
+                        <div class="contact">
+                            <div class="qr"></div>
+                            <div>
+                                <p class="name">Rafael Arrieta</p>
+                                <p class="phone">11 3637-9245</p>
+                                <p class="ig">WhatsApp · @rafa.arriet</p>
+                                <p class="scan">Escaneá el código y escribime</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <script src="qrcode.js"></script>
+        <script>
+            const qr = qrcode(0, "M");
+            qr.addData("https://wa.me/5491136379245");
+            qr.make();
+            const qrSvg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+
+            const sheet = document.getElementById("sheet");
+            const tpl = document.getElementById("flyer");
+            for (let i = 0; i < 4; i++) {
+                const node = tpl.content.cloneNode(true);
+                node.querySelector(".qr").innerHTML = qrSvg;
+                sheet.appendChild(node);
+            }
+        </script>
+    </body>
+</html>

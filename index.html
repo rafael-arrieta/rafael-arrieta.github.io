@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Clases de guitarra, piano, bajo, ukelele y teclado en Recoleta</title>
+        <meta
+            name="description"
+            content="Clases particulares de guitarra, piano, bajo, ukelele y teclado en Recoleta, CABA. También grabación en Reaper y partituras en MuseScore. Para chicos y grandes, presencial, a domicilio u online."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <header class="header">
+            <div class="container header__inner">
+                <a href="#inicio" class="logo">
+                    <span class="logo__mark" aria-hidden="true">♪</span>
+                    <span>Rafael Arrieta</span>
+                </a>
+                <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+                <nav class="nav" aria-label="Principal">
+                    <a href="#instrumentos">Instrumentos</a>
+                    <a href="#grabacion">Grabación</a>
+                    <a href="#clases">Las clases</a>
+                    <a href="#sobre-mi">Sobre mí</a>
+                    <a href="#preguntas">Preguntas</a>
+                    <a href="alumnos/index.html" class="nav__alumnos">Alumnos</a>
+                    <a href="#contacto" class="btn btn--small">Escribime</a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <!-- HERO -->
+            <section class="hero" id="inicio">
+                <div class="container hero__inner">
+                    <div class="hero__text">
+                        <p class="eyebrow">Clases particulares · Recoleta, CABA</p>
+                        <h1>
+                            Clases de <em>guitarra</em>, <em>piano</em>, <em>bajo</em>,
+                            <em>ukelele</em> y <em>teclado</em>.
+                        </h1>
+                        <p class="hero__lead">
+                            Individuales, para chicos y grandes, en Recoleta, a domicilio u online. Si
+                            arrancás de cero o querés retomar lo que dejaste hace años, vamos armando el
+                            camino con la música que te gusta. Y si además querés grabar tus temas o
+                            escribir partituras, también lo vemos.
+                        </p>
+                        <div class="hero__actions">
+                            <a href="#contacto" class="btn">Coordinemos una clase</a>
+                            <a href="#instrumentos" class="btn btn--ghost">Ver instrumentos</a>
+                        </div>
+                        <p class="hero__note">La primera clase es para conocernos y ver por dónde arrancar.</p>
+                    </div>
+
+                    <div class="hero__art" aria-hidden="true">
+                        <div class="record">
+                            <div class="record__label">
+                                <span>lado A</span>
+                                <strong>Recoleta</strong>
+                            </div>
+                        </div>
+                        <div class="keys">
+                            <span></span><span></span><span></span><span></span><span></span><span></span
+                            ><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INSTRUMENTOS -->
+            <section class="section" id="instrumentos">
+                <div class="container">
+                    <div class="section__head">
+                        <p class="eyebrow">Qué podés aprender</p>
+                        <h2>Elegí el instrumento. La idea es que toques desde el día uno.</h2>
+                    </div>
+
+                    <div class="cards">
+                        <article class="card card--guitar">
+                            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M40 6l8 8-3 3-2-1-12 12 1 2-3 3" />
+                                <circle cx="23" cy="41" r="11" />
+                                <circle cx="31" cy="33" r="7" />
+                                <circle cx="24" cy="40" r="3" />
+                            </svg>
+                            <h3>Guitarra</h3>
+                            <p>
+                                Criolla, acústica o eléctrica. Acordes, rasgueos, punteo y lectura si te
+                                interesa. Del folklore al rock nacional, o ese tema que siempre quisiste
+                                sacar.
+                            </p>
+                            <ul class="tags">
+                                <li>Criolla</li>
+                                <li>Acústica</li>
+                                <li>Eléctrica</li>
+                            </ul>
+                        </article>
+
+                        <article class="card card--piano">
+                            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="8" y="16" width="48" height="32" rx="3" />
+                                <line x1="20" y1="16" x2="20" y2="48" />
+                                <line x1="32" y1="16" x2="32" y2="48" />
+                                <line x1="44" y1="16" x2="44" y2="48" />
+                                <rect class="fill" x="16" y="16" width="7" height="18" />
+                                <rect class="fill" x="28" y="16" width="7" height="18" />
+                                <rect class="fill" x="40" y="16" width="7" height="18" />
+                            </svg>
+                            <h3>Piano</h3>
+                            <p>
+                                Postura, lectura, acompañamiento y repertorio. Si querés tocar clásico,
+                                bárbaro. Si lo que querés es acompañarte cantando, también lo trabajamos.
+                            </p>
+                            <ul class="tags">
+                                <li>Lectura</li>
+                                <li>Acompañamiento</li>
+                                <li>Tocar y cantar</li>
+                            </ul>
+                        </article>
+
+                        <article class="card card--bass">
+                            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M50 4l6 6-3 3-2-1-15 15 1 2-3 3" />
+                                <path d="M31 30c-7-4-16-1-18 7s1 15 8 17 14-2 16-8c1-3 0-6-2-8" />
+                                <line x1="20" y1="45" x2="30" y2="35" />
+                                <line x1="22" y1="48" x2="32" y2="38" />
+                                <circle class="fill" cx="52" cy="6" r="1.6" />
+                                <circle class="fill" cx="55" cy="9" r="1.6" />
+                            </svg>
+                            <h3>Bajo</h3>
+                            <p>
+                                Groove, técnica de mano derecha, escalas y cómo tocar con otros. Ideal si
+                                tenés banda o tenés ganas de armar una.
+                            </p>
+                            <ul class="tags">
+                                <li>Groove</li>
+                                <li>Escalas</li>
+                                <li>Tocar en banda</li>
+                            </ul>
+                        </article>
+
+                        <article class="card card--keys">
+                            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="4" y="18" width="56" height="30" rx="4" />
+                                <line x1="4" y1="30" x2="60" y2="30" />
+                                <circle cx="12" cy="24" r="2" />
+                                <circle cx="20" cy="24" r="2" />
+                                <line x1="30" y1="24" x2="52" y2="24" />
+                                <line x1="18" y1="30" x2="18" y2="48" />
+                                <line x1="32" y1="30" x2="32" y2="48" />
+                                <line x1="46" y1="30" x2="46" y2="48" />
+                            </svg>
+                            <h3>Teclado</h3>
+                            <p>
+                                Para el que quiere tocar en una banda, usar sonidos y ritmos, o arrancar
+                                con algo más práctico que un piano. También usamos controlador MIDI.
+                            </p>
+                            <ul class="tags">
+                                <li>Acordes</li>
+                                <li>Sonidos</li>
+                                <li>MIDI</li>
+                            </ul>
+                        </article>
+
+                        <article class="card card--uke">
+                            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M40 10l6 6-3 3-9 9" />
+                                <circle cx="26" cy="38" r="9" />
+                                <circle cx="33" cy="31" r="5.5" />
+                                <circle cx="27" cy="37" r="2.5" />
+                            </svg>
+                            <h3>Ukelele</h3>
+                            <p>
+                                Chico, barato y con cuatro cuerdas. En pocas clases ya estás tocando
+                                canciones enteras. Muy bueno para chicos y para el que nunca tocó nada.
+                            </p>
+                            <ul class="tags">
+                                <li>Desde cero</li>
+                                <li>Chicos</li>
+                                <li>Canciones</li>
+                            </ul>
+                        </article>
+
+                        <a href="#contacto" class="card card--cta">
+                            <h3>¿No sabés cuál elegir?</h3>
+                            <p>
+                                Contame qué música te gusta y lo vemos juntos. Muchas veces el instrumento
+                                se elige solo.
+                            </p>
+                            <span class="card__link">Escribime →</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GRABACIÓN Y PARTITURAS -->
+            <section class="section section--tint" id="grabacion">
+                <div class="container">
+                    <div class="section__head">
+                        <p class="eyebrow">Más allá del instrumento</p>
+                        <h2>Grabá tus temas y escribí tu música.</h2>
+                        <p class="section__lead">
+                            Se puede sumar a las clases de instrumento o tomarse por separado.
+                        </p>
+                    </div>
+
+                    <div class="tools">
+                        <article class="tool">
+                            <svg class="tool__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <line x1="6" y1="32" x2="6" y2="32" />
+                                <line x1="12" y1="26" x2="12" y2="38" />
+                                <line x1="18" y1="18" x2="18" y2="46" />
+                                <line x1="24" y1="24" x2="24" y2="40" />
+                                <line x1="30" y1="10" x2="30" y2="54" />
+                                <line x1="36" y1="20" x2="36" y2="44" />
+                                <line x1="42" y1="28" x2="42" y2="36" />
+                                <line x1="48" y1="16" x2="48" y2="48" />
+                                <line x1="54" y1="26" x2="54" y2="38" />
+                                <line x1="60" y1="31" x2="60" y2="33" />
+                            </svg>
+                            <div>
+                                <h3>Grabación en Reaper</h3>
+                                <p>
+                                    Cómo grabar en casa sin volverte loco: conectar la placa, elegir y
+                                    ubicar el micrófono, grabar por pistas, editar y mezclar para que tu
+                                    maqueta suene prolija.
+                                </p>
+                                <p class="tool__note">
+                                    En la clase grabamos de verdad: hay placa de sonido, micrófonos Shure
+                                    SM57 y Samson C1, monitores y controlador MIDI.
+                                </p>
+                            </div>
+                        </article>
+
+                        <article class="tool">
+                            <svg class="tool__icon" viewBox="0 0 64 64" aria-hidden="true">
+                                <line x1="4" y1="16" x2="60" y2="16" />
+                                <line x1="4" y1="24" x2="60" y2="24" />
+                                <line x1="4" y1="32" x2="60" y2="32" />
+                                <line x1="4" y1="40" x2="60" y2="40" />
+                                <line x1="4" y1="48" x2="60" y2="48" />
+                                <ellipse class="fill" cx="22" cy="44" rx="6" ry="4.5" transform="rotate(-20 22 44)" />
+                                <line x1="27.5" y1="42" x2="27.5" y2="10" />
+                                <ellipse class="fill" cx="42" cy="36" rx="6" ry="4.5" transform="rotate(-20 42 36)" />
+                                <line x1="47.5" y1="34" x2="47.5" y2="6" />
+                                <line x1="27.5" y1="10" x2="47.5" y2="6" />
+                            </svg>
+                            <div>
+                                <h3>Partituras en MuseScore</h3>
+                                <p>
+                                    Pasar a partitura o tablatura lo que tocás, transcribir un tema, armar
+                                    un arreglo para tu banda o preparar material para estudiar. MuseScore
+                                    es gratis y te sirve para siempre.
+                                </p>
+                                <p class="tool__note">
+                                    Si te cuesta leer, escribir lo que tocás es de las mejores formas de
+                                    aprender.
+                                </p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CÓMO SON LAS CLASES -->
+            <section class="section section--dark" id="clases">
+                <div class="container">
+                    <div class="section__head">
+                        <p class="eyebrow">Cómo trabajo</p>
+                        <h2>Nada de método rígido. Cada alumno arma su propio recorrido.</h2>
+                    </div>
+
+                    <ol class="steps">
+                        <li>
+                            <span class="steps__num">01</span>
+                            <h3>Charlamos</h3>
+                            <p>
+                                Me contás qué escuchás, qué te gustaría tocar y cuánto tiempo tenés para
+                                practicar en la semana.
+                            </p>
+                        </li>
+                        <li>
+                            <span class="steps__num">02</span>
+                            <h3>Armamos un plan</h3>
+                            <p>
+                                Elegimos temas y ejercicios a tu medida. La técnica y la teoría van
+                                apareciendo cuando hacen falta, no antes.
+                            </p>
+                        </li>
+                        <li>
+                            <span class="steps__num">03</span>
+                            <h3>Tocás</h3>
+                            <p>
+                                Desde la primera clase te llevás algo para practicar en casa. La idea es
+                                que se note el avance de una semana a la otra.
+                            </p>
+                        </li>
+                    </ol>
+
+                    <div class="modes">
+                        <div class="mode">
+                            <h3>En mi espacio</h3>
+                            <p>
+                                En Recoleta, por Anchorena y Beruti. Hay guitarras, bajo, piano, teclado y
+                                amplificadores para usar en la clase.
+                            </p>
+                        </div>
+                        <div class="mode">
+                            <h3>A domicilio</h3>
+                            <p>Voy a tu casa en Recoleta, Barrio Norte, Palermo y alrededores.</p>
+                        </div>
+                        <div class="mode">
+                            <h3>Online</h3>
+                            <p>Por videollamada, si estás lejos o preferís no moverte.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SOBRE MÍ -->
+            <section class="section" id="sobre-mi">
+                <div class="container about">
+                    <div class="about__photo">
+                        <!-- Para cambiar la foto, reemplazá el archivo profile.jpg (formato vertical, 4:5) -->
+                        <img src="profile.jpg" alt="Rafael Arrieta" />
+                    </div>
+                    <div class="about__text">
+                        <p class="eyebrow">Sobre mí</p>
+                        <h2>Hola, soy Rafael.</h2>
+                        <p>
+                            Toco guitarra, bajo y piano, y di clases particulares durante años, hasta
+                            2015. Después la vida me llevó por otro lado: estuve diez años dirigiendo obras
+                            y más tarde me metí en la programación. Ahora vuelvo a lo que más disfrutaba,
+                            que es enseñar.
+                        </p>
+                        <p>
+                            Si algo aprendí dando clases es que cada persona llega al instrumento por un
+                            lado distinto.
+                        </p>
+                        <p>
+                            Algunos quieren tocar en una banda, otros sacar las canciones que escuchan en
+                            el colectivo, otros prepararse para entrar a estudiar música. Mi trabajo es
+                            entender qué buscás vos y acompañarte para que llegues.
+                        </p>
+                        <p class="about__sign">Te espero para tocar.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PREGUNTAS -->
+            <section class="section section--tint" id="preguntas">
+                <div class="container faq">
+                    <div class="section__head">
+                        <p class="eyebrow">Preguntas frecuentes</p>
+                        <h2>Lo que más me suelen preguntar.</h2>
+                    </div>
+
+                    <div class="faq__list">
+                        <details>
+                            <summary>¿Necesito tener instrumento?</summary>
+                            <p>
+                                Para practicar en casa, sí. En la clase hay guitarras, bajo, piano y
+                                teclado. Si todavía no compraste, te ayudo a elegir uno sin gastar de más.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Desde qué edad se puede empezar?</summary>
+                            <p>
+                                Con chicos trabajo desde los 7 años. Para grandes no hay edad: se puede
+                                arrancar a los 30, a los 50 o cuando tengas ganas.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Tengo que saber leer partitura?</summary>
+                            <p>
+                                No. Si te interesa aprender, lo vemos. Si no, trabajamos con cifrado,
+                                tablatura y mucho oído.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Qué horarios tenés?</summary>
+                            <!-- EDITAR: ajustá a tus horarios reales -->
+                            <p>
+                                De lunes a jueves, a partir de las 19. Los viernes y sábados tengo más
+                                horarios disponibles.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Das clases de canto?</summary>
+                            <p>
+                                Canto como materia aparte, no. Pero en piano, guitarra y ukelele trabajamos
+                                tocar y cantar al mismo tiempo, que es lo que la mayoría busca.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Necesito saber de computación para grabar?</summary>
+                            <p>
+                                No. Con saber prender la compu alcanza. Arrancamos desde instalar Reaper y
+                                MuseScore, y si querés armarte un home studio te digo qué comprar y qué no.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Cuánto duran las clases y cuánto salen?</summary>
+                            <p>
+                                Las clases son de una hora, una vez por semana (para los más chicos pueden
+                                ser de 45 minutos). Los valores se actualizan seguido, así que escribime y
+                                te paso los del mes.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Cómo se paga?</summary>
+                            <p>Por mes, en efectivo o por transferencia.</p>
+                        </details>
+                        <details>
+                            <summary>¿Y si un día no puedo ir?</summary>
+                            <p>Avisándome con 24 horas de anticipación, la reprogramamos sin problema.</p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONTACTO -->
+            <section class="section contact" id="contacto">
+                <div class="container contact__inner">
+                    <div class="contact__text">
+                        <p class="eyebrow">Contacto</p>
+                        <h2>¿Arrancamos?</h2>
+                        <p>
+                            Completá esto y se te abre WhatsApp con el mensaje listo para mandar. Te
+                            respondo en el día.
+                        </p>
+                        <ul class="contact__links">
+                            <li>
+                                <span>WhatsApp</span>
+                                <a href="https://wa.me/5491136379245" target="_blank" rel="noopener">11 3637-9245</a>
+                            </li>
+                            <li>
+                                <span>Instagram</span>
+                                <a href="https://instagram.com/rafa.arriet" target="_blank" rel="noopener">@rafa.arriet</a>
+                            </li>
+                            <li>
+                                <span>Mail</span>
+                                <a href="mailto:rafa.arrieta18@gmail.com">rafa.arrieta18@gmail.com</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <form class="form" id="contact-form">
+                        <label>
+                            Tu nombre
+                            <input type="text" name="nombre" required placeholder="¿Cómo te llamás?" />
+                        </label>
+                        <label>
+                            Instrumento
+                            <select name="instrumento" required>
+                                <option value="" disabled selected>Elegí uno</option>
+                                <option value="guitarra">Guitarra</option>
+                                <option value="piano">Piano</option>
+                                <option value="bajo">Bajo</option>
+                                <option value="teclado">Teclado</option>
+                                <option value="ukelele">Ukelele</option>
+                                <option value="grabación en Reaper">Grabación en Reaper</option>
+                                <option value="partituras en MuseScore">Partituras en MuseScore</option>
+                                <option value="nose">Todavía no sé</option>
+                            </select>
+                        </label>
+                        <fieldset>
+                            <legend>¿Ya tocás algo?</legend>
+                            <div class="chips">
+                                <label class="chip">
+                                    <input type="radio" name="nivel" value="Arranco de cero" checked />
+                                    <span>Arranco de cero</span>
+                                </label>
+                                <label class="chip">
+                                    <input type="radio" name="nivel" value="Toco un poco" />
+                                    <span>Toco un poco</span>
+                                </label>
+                                <label class="chip">
+                                    <input type="radio" name="nivel" value="Ya toco hace rato" />
+                                    <span>Ya toco hace rato</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                        <label>
+                            Modalidad
+                            <select name="modalidad">
+                                <option>Presencial en Recoleta</option>
+                                <option>A domicilio</option>
+                                <option>Online</option>
+                            </select>
+                        </label>
+                        <label>
+                            Algo más que quieras contarme <span class="optional">(opcional)</span>
+                            <textarea
+                                name="mensaje"
+                                rows="3"
+                                placeholder="Qué música te gusta, qué días podés, para quién es la clase..."
+                            ></textarea>
+                        </label>
+                        <button type="submit" class="btn btn--full">Mandar por WhatsApp</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container footer__inner">
+                <p>Rafael Arrieta · Clases de música en Recoleta, CABA</p>
+                <p><a href="alumnos/index.html">Portal de alumnos</a></p>
+                <p>© <span id="year"></span></p>
+            </div>
+        </footer>
+
+        <a
+            href="https://wa.me/5491136379245?text=Hola%20Rafael!%20Quer%C3%ADa%20consultar%20por%20las%20clases."
+            class="wa-float"
+            target="_blank"
+            rel="noopener"
+            aria-label="Escribime por WhatsApp"
+        >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path
+                    d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-3.9-.6-5.6-1.6l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.6 4.8 10.6 10.6S21.9 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5s0-.4 0-.6-.7-1.8-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.4 2.4 3.6 5.7 5.1c.8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"
+                />
+            </svg>
+            <span>Escribime</span>
+        </a>
+
+        <script src="script.js"></script>
+    </body>
+</html>
