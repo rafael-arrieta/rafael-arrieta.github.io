@@ -2,6 +2,17 @@ const app = document.getElementById("app");
 const acciones = document.getElementById("acciones");
 const SESION = "portal-alumno";
 
+// Si vino desde una herramienta (ej: acordes.html), vuelve ahí después de entrar.
+const DESTINOS = ["acordes.html"];
+const volver = new URLSearchParams(location.search).get("volver");
+function irAlDestino() {
+    if (DESTINOS.includes(volver)) {
+        location.replace(volver);
+        return true;
+    }
+    return false;
+}
+
 document.getElementById("btn-salir").addEventListener("click", () => {
     sessionStorage.removeItem(SESION);
     mostrarLogin();
@@ -18,7 +29,7 @@ async function iniciar() {
     if (guardada) {
         app.replaceChildren(el("p", { class: "loading" }, "Cargando…"));
         const datos = await entrar(guardada.usuario, guardada.clave).catch(() => null);
-        if (datos) return mostrarPanel(datos, guardada.id);
+        if (datos) return irAlDestino() || mostrarPanel(datos, guardada.id);
     }
     mostrarLogin();
 }
@@ -69,6 +80,7 @@ function mostrarLogin() {
             return;
         }
         sessionStorage.setItem(SESION, JSON.stringify({ usuario, clave, id: alumno.id }));
+        if (irAlDestino()) return;
         mostrarPanel(alumno, alumno.id);
     });
 }

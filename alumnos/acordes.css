@@ -1,0 +1,391 @@
+/* Acordes al azar */
+
+.rnd {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+/* ---------- Pantalla ---------- */
+.rnd-stage {
+    text-align: center;
+    position: sticky;
+    top: 92px;
+    padding: 1.8rem 1.6rem 2rem;
+}
+
+.rnd-top {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-height: 1.9rem;
+}
+
+.rnd-chip {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--paper);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.rnd-chip--soft {
+    background: var(--paper-2);
+    color: var(--ink-soft);
+}
+
+.rnd-chip:empty {
+    display: none;
+}
+
+.rnd-chord {
+    font-family: var(--serif);
+    font-size: clamp(3.4rem, 9vw, 6rem);
+    font-weight: 600;
+    line-height: 1;
+    margin: 1.2rem 0 0.6rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.rnd-notes {
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+}
+
+.rnd-notes .is-bass {
+    color: var(--accent);
+}
+
+.rnd-diagram {
+    display: flex;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.diag {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+}
+
+.diag--piano {
+    max-width: 560px;
+}
+
+.diag .traste {
+    stroke: rgba(31, 27, 22, 0.3);
+    stroke-width: 1.5;
+}
+
+.diag .cejuela {
+    stroke: var(--ink);
+    stroke-width: 6;
+}
+
+.diag .cuerda {
+    stroke: rgba(31, 27, 22, 0.55);
+    stroke-width: 1.5;
+}
+
+.diag .dedo {
+    fill: var(--green);
+}
+
+.diag .dedo--bajo,
+.diag .abierta--bajo {
+    fill: var(--accent);
+    stroke: var(--accent);
+}
+
+.diag .abierta {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2.5;
+}
+
+.diag .abierta--bajo {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3.5;
+}
+
+.diag .dedo-txt {
+    fill: #fff;
+    font: 700 11px var(--sans);
+}
+
+.diag .diag-x {
+    fill: var(--ink-soft);
+    font: 600 20px var(--sans);
+}
+
+.diag .diag-fret {
+    fill: var(--ink-soft);
+    font: 700 15px var(--sans);
+}
+
+.diag .diag-nota {
+    fill: var(--ink-soft);
+    font: 600 12px var(--sans);
+}
+
+.diag .tecla-b {
+    fill: #fffdf8;
+    stroke: rgba(31, 27, 22, 0.35);
+}
+
+.diag .tecla-n {
+    fill: var(--ink);
+}
+
+.diag .tecla-b.on,
+.diag .tecla-n.on {
+    fill: var(--green-2);
+}
+
+.diag .tecla-b.on--bajo,
+.diag .tecla-n.on--bajo {
+    fill: var(--accent);
+}
+
+/* pulsos */
+.rnd-beats {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.4rem 0 0.8rem;
+}
+
+.rnd-beats span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--line);
+    transition: background 0.05s, transform 0.05s;
+}
+
+.rnd-beats span:first-child {
+    width: 18px;
+    height: 18px;
+    margin-top: -2px;
+}
+
+.rnd-beats span.is-on {
+    background: var(--mustard);
+    transform: scale(1.25);
+}
+
+.rnd-beats span:first-child.is-on {
+    background: var(--accent);
+}
+
+.rnd-next {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+}
+
+.rnd-next strong {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--ink);
+}
+
+.rnd-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.rnd-controls .btn {
+    min-width: 150px;
+}
+
+#btn-play.is-playing {
+    background: var(--green);
+    border-color: var(--green);
+}
+
+/* ---------- Opciones ---------- */
+.rnd-settings {
+    display: grid;
+    gap: 1.3rem;
+}
+
+.rnd-settings .box__title {
+    margin: 0;
+}
+
+.opt {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.opt__label,
+.opt label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.opt label {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.opt--row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.opt select {
+    width: 100%;
+    font: 400 0.95rem var(--sans);
+    color: var(--ink);
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+}
+
+.seg {
+    display: flex;
+    background: var(--paper-2);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.seg button,
+.presets button,
+.chip-t {
+    font: 600 0.88rem var(--sans);
+    color: var(--ink);
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.seg button {
+    flex: 1;
+    padding: 0.6rem 0.4rem;
+    border-radius: 9px;
+}
+
+.seg button.is-on {
+    background: var(--green);
+    color: var(--paper);
+}
+
+.presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+.presets button {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px dashed var(--line);
+    font-size: 0.8rem;
+}
+
+.presets button.is-on {
+    border: 1px solid var(--accent);
+    color: var(--accent);
+}
+
+.tipos-grupo {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 0.6rem;
+    align-items: start;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.tipos-grupo > span {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    padding-top: 0.35rem;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.chip-t {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--line) !important;
+    font-size: 0.82rem;
+}
+
+.chip-t.is-on {
+    background: var(--accent);
+    border-color: var(--accent) !important;
+    color: #fff;
+}
+
+.tempo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.tempo input,
+.vol input {
+    flex: 1;
+    accent-color: var(--accent);
+}
+
+.toggles {
+    display: flex;
+    gap: 1.4rem;
+}
+
+.opt label.check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vol {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+
+.vol input {
+    width: 100%;
+}
+
+/* ---------- Menú del portal ---------- */
+@media (max-width: 900px) {
+    .rnd {
+        grid-template-columns: 1fr;
+    }
+
+    .rnd-stage {
+        position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .opt--row {
+        grid-template-columns: 1fr;
+    }
+
+    .rnd-controls .btn {
+        min-width: 0;
+        flex: 1 1 40%;
+    }
+}
