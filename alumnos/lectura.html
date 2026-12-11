@@ -11,10 +11,10 @@
             href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&family=Noto+Music&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="../styles.css?v=202612102342" />
-        <link rel="stylesheet" href="portal.css?v=202612102342" />
-        <link rel="stylesheet" href="acordes.css?v=202612102342" />
-        <link rel="stylesheet" href="lectura.css?v=202612102342" />
+        <link rel="stylesheet" href="../styles.css?v=202612102350" />
+        <link rel="stylesheet" href="portal.css?v=202612102350" />
+        <link rel="stylesheet" href="acordes.css?v=202612102350" />
+        <link rel="stylesheet" href="lectura.css?v=202612102350" />
         <script>
             // Solo para alumnos con sesión iniciada.
             if (!sessionStorage.getItem("portal-alumno")) location.replace("index.html?volver=lectura.html");
@@ -51,6 +51,7 @@
                 <!-- Pentagrama -->
                 <section class="box rnd-stage">
                     <div class="rnd-top">
+                        <span class="rnd-chip" id="escala-chip" hidden></span>
                         <span class="rnd-chip rnd-chip--soft" id="figura"></span>
                     </div>
 
@@ -91,6 +92,17 @@
                         </div>
                     </div>
 
+                    <div class="opt opt--row">
+                        <label>
+                            Escala
+                            <select id="escala"></select>
+                        </label>
+                        <label>
+                            Tonalidad
+                            <select id="tonica"></select>
+                        </label>
+                    </div>
+
                     <div class="opt">
                         <span class="opt__label">Notas a la vez</span>
                         <div class="seg" id="cantidad">
@@ -111,7 +123,7 @@
                             <button data-v="pentagrama">Dentro del pentagrama</button>
                             <button data-v="amplio">Con líneas adicionales</button>
                         </div>
-                        <label class="check"><input type="checkbox" id="alteraciones" /> <span>Con sostenidos y bemoles</span></label>
+                        <label class="check" id="con-alteraciones"><input type="checkbox" id="alteraciones" /> <span>Con sostenidos y bemoles</span></label>
                     </div>
 
                     <div class="opt">
@@ -151,7 +163,8 @@
             </div>
         </main>
 
-        <script src="menu.js?v=202612102342"></script>
-        <script src="lectura.js?v=202612102342"></script>
+        <script src="menu.js?v=202612102350"></script>
+        <script src="escalas.js?v=202612102350"></script>
+        <script src="lectura.js?v=202612102350"></script>
     </body>
 </html>

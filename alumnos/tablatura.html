@@ -11,11 +11,11 @@
             href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&family=Noto+Music&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="../styles.css?v=202612102342" />
-        <link rel="stylesheet" href="portal.css?v=202612102342" />
-        <link rel="stylesheet" href="acordes.css?v=202612102342" />
-        <link rel="stylesheet" href="lectura.css?v=202612102342" />
-        <link rel="stylesheet" href="tablatura.css?v=202612102342" />
+        <link rel="stylesheet" href="../styles.css?v=202612102350" />
+        <link rel="stylesheet" href="portal.css?v=202612102350" />
+        <link rel="stylesheet" href="acordes.css?v=202612102350" />
+        <link rel="stylesheet" href="lectura.css?v=202612102350" />
+        <link rel="stylesheet" href="tablatura.css?v=202612102350" />
         <script>
             // Solo para alumnos con sesión iniciada.
             if (!sessionStorage.getItem("portal-alumno")) location.replace("index.html?volver=tablatura.html");
@@ -53,6 +53,7 @@
                 <section class="box rnd-stage">
                     <div class="rnd-top">
                         <span class="rnd-chip" id="posicion"></span>
+                        <span class="rnd-chip" id="escala-chip" hidden></span>
                         <span class="rnd-chip rnd-chip--soft" id="figura"></span>
                     </div>
 
@@ -99,13 +100,31 @@
                         <div class="chips" id="figuras"></div>
                     </div>
 
+                    <div class="opt opt--row">
+                        <label>
+                            Escala
+                            <select id="escala"></select>
+                        </label>
+                        <label>
+                            Tonalidad
+                            <select id="tonica"></select>
+                        </label>
+                    </div>
+
                     <div class="opt">
-                        <span class="opt__label">Posición de la mano</span>
-                        <div class="seg" id="posicion-mano">
-                            <button data-v="primera">1ª posición (con cuerdas al aire)</button>
-                            <button data-v="mastil">Por el mástil</button>
+                        <span class="opt__label">Trastes</span>
+                        <div class="chips" id="rangos">
+                            <button type="button" class="chip-t" data-r="0-4">0 a 4</button>
+                            <button type="button" class="chip-t" data-r="0-5">0 a 5</button>
+                            <button type="button" class="chip-t" data-r="2-7">2 a 7</button>
+                            <button type="button" class="chip-t" data-r="5-9">5 a 9</button>
+                            <button type="button" class="chip-t" data-r="7-12">7 a 12</button>
                         </div>
-                        <p class="opt__nota">Un dedo por traste: el dedo 1 en el traste que indica arriba, el 2 en el siguiente, y así. 0 es cuerda al aire.</p>
+                        <div class="rango-trastes">
+                            <label>Desde el <select id="desde"></select></label>
+                            <label>hasta el <select id="hasta"></select></label>
+                        </div>
+                        <p class="opt__nota">Un dedo por traste: el dedo 1 en el traste que indica arriba, el 2 en el siguiente, y así. 0 es cuerda al aire (solo si el rango arranca en 0).</p>
                     </div>
 
                     <div class="opt">
@@ -145,7 +164,8 @@
             </div>
         </main>
 
-        <script src="menu.js?v=202612102342"></script>
-        <script src="tablatura.js?v=202612102342"></script>
+        <script src="menu.js?v=202612102350"></script>
+        <script src="escalas.js?v=202612102350"></script>
+        <script src="tablatura.js?v=202612102350"></script>
     </body>
 </html>

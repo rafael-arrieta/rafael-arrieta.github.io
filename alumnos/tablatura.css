@@ -82,3 +82,22 @@
 #posicion-mano button {
     font-size: 0.82rem;
 }
+
+.rango-trastes {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.7rem;
+    font-size: 0.9rem;
+}
+
+.rango-trastes label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.rango-trastes select {
+    width: auto;
+    padding: 0.35rem 0.6rem;
+}

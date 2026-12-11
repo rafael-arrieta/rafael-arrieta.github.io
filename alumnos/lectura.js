@@ -31,6 +31,8 @@ const POR_DEFECTO = {
     figuras: ["negra", "blanca"],
     rango: "pentagrama",
     alteraciones: false,
+    tonica: 0,
+    escala: "todas",
     bpm: 60,
     verNombre: "no",
     click: true,
@@ -58,6 +60,9 @@ function nuevoEvento() {
     const tabla = cfg.instrumento === "piano" ? RANGOS[clave] : RANGOS[cfg.instrumento];
     const [min, max] = tabla[cfg.rango];
     const cantidad = Number(cfg.cantidad);
+    // Con escala: cada letra lleva la alteración de la escala; las letras que no están, no salen.
+    const escala = escalaDeletreada(cfg.tonica, cfg.escala);
+    const mapa = escala ? Object.fromEntries(escala.map((n) => [n.letra, n.alt])) : null;
 
     // Forma del acorde: pasos por encima de la nota de abajo (terceras, cuartas, quintas…)
     const formas = {
@@ -65,37 +70,49 @@ function nuevoEvento() {
         2: [[0, 2], [0, 3], [0, 4], [0, 5], [0, 7]],
         3: [[0, 2, 4], [0, 2, 5], [0, 3, 5]],
     }[cantidad];
-    const forma = elegir(formas);
-    const alto = forma[forma.length - 1];
 
-    // Nota de abajo: cerca de la anterior si está en la misma clave.
-    let base;
-    const tope = max - alto;
-    if (ultimo && ultimo.clave === clave && tope >= min) {
-        const desde = Math.max(min, ultimo.base - 4);
-        const hasta = Math.min(tope, ultimo.base + 4);
-        do base = desde + azar(hasta - desde + 1);
-        while (base === ultimo.base && hasta > desde);
-    } else {
-        base = min + azar(Math.max(1, tope - min + 1));
-    }
+    for (let intento = 0; intento < 80; intento++) {
+        const forma = elegir(formas);
+        const alto = forma[forma.length - 1];
 
-    const notas = forma.map((d) => {
-        const p = base + d;
-        let alt = 0;
-        if (cfg.alteraciones && Math.random() < 0.3) {
-            const letra = p % 7;
-            // Sin E#, Fb, B#, Cb: solo alteraciones comunes.
-            const puedeSost = [0, 1, 3, 4, 5].includes(letra);
-            const puedeBem = [1, 2, 4, 5, 6].includes(letra);
-            alt = puedeSost && puedeBem ? elegir([1, -1]) : puedeSost ? 1 : puedeBem ? -1 : 0;
+        // Nota de abajo: cerca de la anterior si está en la misma clave.
+        let base;
+        const tope = max - alto;
+        if (ultimo && ultimo.clave === clave && tope >= min && intento < 40) {
+            const desde = Math.max(min, ultimo.base - 4);
+            const hasta = Math.min(tope, ultimo.base + 4);
+            do base = desde + azar(hasta - desde + 1);
+            while (base === ultimo.base && hasta > desde);
+        } else {
+            base = min + azar(Math.max(1, tope - min + 1));
         }
-        return { paso: p, alt };
-    });
 
-    const figura = elegir(cfg.figuras.length ? cfg.figuras : ["negra"]);
-    ultimo = { clave, base };
-    return { clave, notas, figura };
+        const pasos = forma.map((d) => base + d);
+        if (mapa && !pasos.every((p) => (p % 7) in mapa)) continue;
+
+        const notas = pasos.map((p) => {
+            const letra = p % 7;
+            let alt = 0;
+            if (mapa) alt = mapa[letra];
+            else if (cfg.alteraciones && Math.random() < 0.3) {
+                // Sin E#, Fb, B#, Cb: solo alteraciones comunes.
+                const puedeSost = [0, 1, 3, 4, 5].includes(letra);
+                const puedeBem = [1, 2, 4, 5, 6].includes(letra);
+                alt = puedeSost && puedeBem ? elegir([1, -1]) : puedeSost ? 1 : puedeBem ? -1 : 0;
+            }
+            return { paso: p, alt };
+        });
+
+        const figura = elegir(cfg.figuras.length ? cfg.figuras : ["negra"]);
+        ultimo = { clave, base };
+        return { clave, notas, figura };
+    }
+    // Respaldo: la tónica sola.
+    ultimo = null;
+    const t = escala ? escala[0] : { letra: 0, alt: 0 };
+    let p = min;
+    while (p % 7 !== t.letra) p++;
+    return { clave, notas: [{ paso: p, alt: t.alt }], figura: "negra" };
 }
 
 function midiDe(n) {
@@ -129,11 +146,14 @@ let X_SIGUIENTE = 400;
 function medidas() {
     const angosto = $("partitura").clientWidth < 460;
     ANCHO = angosto ? 340 : 520;
-    X_ACTUAL = angosto ? 160 : 220;
-    X_SIGUIENTE = angosto ? 270 : 400;
+    X_ACTUAL = angosto ? 185 : 230;
+    X_SIGUIENTE = angosto ? 285 : 405;
 }
 // Paso de la línea de abajo de cada pentagrama: Mi4 en clave de sol, Sol2 en clave de fa.
 const LINEA_ABAJO = { sol: paso("E", 4), fa: paso("G", 2) };
+// Dónde va cada alteración de la armadura en clave de sol: [letra, paso]. En clave de fa, dos octavas abajo.
+const ORDEN_SOST = [[3, paso("F", 5)], [0, paso("C", 5)], [4, paso("G", 5)], [1, paso("D", 5)], [5, paso("A", 4)], [2, paso("E", 5)], [6, paso("B", 4)]];
+const ORDEN_BEM = [[6, paso("B", 4)], [2, paso("E", 5)], [5, paso("A", 4)], [1, paso("D", 5)], [4, paso("G", 4)], [0, paso("C", 5)], [3, paso("F", 4)]];
 
 function dibujar(actual, siguiente) {
     medidas();
@@ -144,6 +164,7 @@ function dibujar(actual, siguiente) {
     const alto = margenArriba + (pentagramas.length - 1) * entre + 4 * ESP + 80;
     const s = svg("svg", { viewBox: `0 0 ${ANCHO} ${alto}`, class: "pentagrama" });
     const yLinea = {};
+    const arm = armaduraDe(cfg.tonica, cfg.escala);
 
     pentagramas.forEach((clave, i) => {
         const y0 = margenArriba + i * entre;
@@ -153,6 +174,17 @@ function dibujar(actual, siguiente) {
         if (clave === "sol") s.append(svg("text", { x: 30, y: y0 + 3 * ESP + 10, class: "clave" }, "𝄞"));
         else s.append(svg("text", { x: 30, y: y0 + ESP + 30, class: "clave" }, "𝄢"));
         if (cfg.instrumento === "guitarra") s.append(svg("text", { x: 44, y: y0 + 4 * ESP + 30, class: "octava-8" }, "8"));
+        // Armadura de clave
+        const lineaAbajo = LINEA_ABAJO[clave];
+        const sostenidos = Object.values(arm)[0] > 0;
+        const posiciones = sostenidos ? ORDEN_SOST : ORDEN_BEM;
+        posiciones
+            .filter(([letra]) => arm[letra])
+            .forEach(([, pasoSol], k) => {
+                const p = clave === "sol" ? pasoSol : pasoSol - 14;
+                const y = y0 + 4 * ESP - (p - lineaAbajo) * (ESP / 2);
+                s.append(svg("text", { x: 72 + k * 10, y: y + 7, class: "alteracion armadura" }, sostenidos ? "♯" : "♭"));
+            });
     });
 
     // Línea inicial y llave del sistema de piano
@@ -165,13 +197,13 @@ function dibujar(actual, siguiente) {
 
     const yDe = (clave, p) => yLinea[clave] - (p - LINEA_ABAJO[clave]) * (ESP / 2);
 
-    if (actual) s.append(evento(actual, X_ACTUAL, yDe, "nota--actual"));
-    if (siguiente) s.append(evento(siguiente, X_SIGUIENTE, yDe, "nota--siguiente"));
+    if (actual) s.append(evento(actual, X_ACTUAL, yDe, "nota--actual", arm));
+    if (siguiente) s.append(evento(siguiente, X_SIGUIENTE, yDe, "nota--siguiente", arm));
     return s;
 }
 
 // Dibuja una figura (una o varias notas con una sola plica).
-function evento(ev, x, yDe, clase) {
+function evento(ev, x, yDe, clase, arm = {}) {
     const g = svg("g", { class: `nota ${clase}` });
     const lineaAbajo = LINEA_ABAJO[ev.clave];
     const lineaArriba = lineaAbajo + 8;
@@ -195,7 +227,9 @@ function evento(ev, x, yDe, clase) {
         } else {
             g.append(svg("ellipse", { cx: x, cy: y, rx: 7, ry: 5, transform: `rotate(-20 ${x} ${y})`, class: `cabeza ${hueca ? "cabeza--hueca" : ""}` }));
         }
-        if (n.alt) g.append(svg("text", { x: x - 28, y: y + 7, class: "alteracion" }, n.alt === 1 ? "♯" : "♭"));
+        // Alteración solo si la nota se aparta de la armadura (♮ si la anula).
+        const enArmadura = arm[n.paso % 7] || 0;
+        if (n.alt !== enArmadura) g.append(svg("text", { x: x - 28, y: y + 7, class: "alteracion" }, n.alt === 1 ? "♯" : n.alt === -1 ? "♭" : "♮"));
     }
 
     // Plica: hacia abajo si las notas están de la línea del medio para arriba.
@@ -232,6 +266,9 @@ function mostrar() {
     $("partitura").replaceChildren(dibujar(actual, siguiente));
     const f = FIGURAS[actual.figura];
     $("figura").textContent = `${f.nombre} · ${f.texto}`;
+    const esc = nombreEscala(cfg.tonica, cfg.escala, cfg.verNombre === "americano" ? "americano" : "latino");
+    $("escala-chip").textContent = esc;
+    $("escala-chip").hidden = !esc;
     $("nombre").textContent =
         cfg.verNombre === "no" ? "" : [...actual.notas].sort((a, b) => a.paso - b.paso).map((n) => nombreDe(n, cfg.verNombre)).join(" · ");
 }
@@ -429,6 +466,14 @@ function iniciar() {
     segmentado("cantidad", "cantidad", alCambiar);
     segmentado("rango", "rango", alCambiar);
     dibujarFiguras();
+
+    const verAlteraciones = () => ($("con-alteraciones").hidden = cfg.escala !== "todas");
+    verAlteraciones();
+    llenarSelectEscala($("tonica"), $("escala"), cfg, () => {
+        guardar();
+        verAlteraciones();
+        alCambiar();
+    });
 
     $("alteraciones").checked = cfg.alteraciones;
     $("alteraciones").addEventListener("change", (e) => {

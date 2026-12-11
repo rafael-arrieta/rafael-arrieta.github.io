@@ -24,7 +24,10 @@ const POR_DEFECTO = {
     instrumento: "guitarra",
     cantidad: "1",
     figuras: ["negra", "blanca"],
-    posicion: "primera",
+    desde: 0,
+    hasta: 4,
+    tonica: 0,
+    escala: "todas",
     bpm: 60,
     verNombre: "no",
     click: true,
@@ -41,51 +44,60 @@ const elegir = (lista) => lista[azar(lista.length)];
 let pos = 1; // traste donde apoya el dedo 1
 let ultimo = null; // último evento (para que las notas no salten de cuerda sin sentido)
 
-// Posibles notas de una cuerda con la mano en `pos`: un dedo por traste, y al aire en 1ª posición.
-function opcionesCuerda(p) {
+// Posiciones posibles del dedo 1 dentro del rango de trastes elegido.
+function rangoPos() {
+    const lo = Math.max(1, cfg.desde);
+    return [lo, Math.max(lo, cfg.hasta - 3)];
+}
+
+// Notas posibles de una cuerda con la mano en `p`: un dedo por traste, dentro del rango
+// y de la escala. Al aire solo si el rango arranca en 0 y la mano está en 1ª posición.
+function opcionesCuerda(p, cuerda, pcs) {
+    const abierta = INSTRUMENTOS[cfg.instrumento].cuerdas[cuerda];
+    const sirve = (traste) => traste >= cfg.desde && traste <= cfg.hasta && (!pcs || pcs.has((abierta + traste) % 12));
     const ops = [];
-    if (p === 1) ops.push({ traste: 0, dedo: 0 });
-    for (let d = 1; d <= 4; d++) ops.push({ traste: p + d - 1, dedo: d });
+    if (p === 1 && sirve(0)) ops.push({ traste: 0, dedo: 0 });
+    for (let d = 1; d <= 4; d++) if (sirve(p + d - 1)) ops.push({ traste: p + d - 1, dedo: d });
     return ops;
 }
 
-function moverMano() {
-    if (cfg.posicion === "primera") {
-        pos = 1;
-        return;
-    }
-    const max = INSTRUMENTOS[cfg.instrumento].maxPos;
-    if (!ultimo) pos = 1 + azar(max);
-    else if (Math.random() < 0.2) {
+function moverMano(forzar = false) {
+    const [lo, hi] = rangoPos();
+    if (!ultimo || forzar || pos < lo || pos > hi) pos = lo + azar(hi - lo + 1);
+    else if (hi > lo && Math.random() < 0.2) {
         // Cambio de posición corto, como en un ejercicio real.
-        const salto = elegir([-3, -2, -1, 1, 2, 3]);
-        pos = Math.max(1, Math.min(max, pos + salto));
+        pos = Math.max(lo, Math.min(hi, pos + elegir([-2, -1, 1, 2])));
     }
 }
 
-function nuevoEvento() {
+function nuevoEvento(cuantas = Number(cfg.cantidad)) {
     moverMano();
     const nCuerdas = INSTRUMENTOS[cfg.instrumento].cuerdas.length;
-    const cantidad = Math.min(Number(cfg.cantidad), nCuerdas);
+    const cantidad = Math.min(cuantas, nCuerdas);
+    const escala = escalaDeletreada(cfg.tonica, cfg.escala);
+    const pcs = escala ? new Set(escala.map((n) => n.pc)) : null;
 
-    for (let intento = 0; intento < 200; intento++) {
+    for (let intento = 0; intento < 300; intento++) {
+        if (intento && intento % 60 === 0) moverMano(true); // en esta posición no sale: probar otra
+        const ops = Array.from({ length: nCuerdas }, (_, c) => opcionesCuerda(pos, c, pcs));
+        const usables = ops.map((o, c) => (o.length ? c : -1)).filter((c) => c >= 0);
+        if (usables.length < cantidad) continue;
+
         // Cuerdas: juntas (como mucho 3 de distancia) y, si es una sola nota, cerca de la anterior.
         let cuerdas;
         if (cantidad === 1) {
-            const prev = ultimo ? ultimo.notas[0].cuerda : azar(nCuerdas);
-            const desde = Math.max(0, prev - 2);
-            const hasta = Math.min(nCuerdas - 1, prev + 2);
-            cuerdas = [desde + azar(hasta - desde + 1)];
+            const prev = ultimo ? ultimo.notas[0].cuerda : elegir(usables);
+            const cerca = usables.filter((c) => Math.abs(c - prev) <= 2);
+            cuerdas = [elegir(cerca.length ? cerca : usables)];
         } else {
-            const inicio = azar(nCuerdas);
-            const posibles = [];
-            for (let c = inicio + 1; c < nCuerdas && c - inicio <= 3; c++) posibles.push(c);
+            const inicio = elegir(usables);
+            const posibles = usables.filter((c) => c > inicio && c - inicio <= 3);
             if (posibles.length < cantidad - 1) continue;
             const resto = [...posibles].sort(() => Math.random() - 0.5).slice(0, cantidad - 1);
             cuerdas = [inicio, ...resto].sort((a, b) => a - b);
         }
 
-        const notas = cuerdas.map((cuerda) => ({ cuerda, ...elegir(opcionesCuerda(pos)) }));
+        const notas = cuerdas.map((cuerda) => ({ cuerda, ...elegir(ops[cuerda]) }));
 
         // Cada dedo pisa una sola nota.
         const dedos = notas.filter((n) => n.dedo > 0).map((n) => n.dedo);
@@ -96,20 +108,39 @@ function nuevoEvento() {
             const baja = dedos.every((d, i) => i === 0 || d < dedos[i - 1]);
             if (!sube && !baja) continue;
         }
-        // Que no se repita igual la nota anterior.
-        if (ultimo && JSON.stringify(ultimo.notas) === JSON.stringify(notas)) continue;
+        // Que no se repita igual la nota anterior (salvo que no haya otra opción).
+        if (ultimo && intento < 250 && JSON.stringify(ultimo.notas) === JSON.stringify(notas)) continue;
 
         const figura = elegir(cfg.figuras.length ? cfg.figuras : ["negra"]);
         ultimo = { notas, figura, pos };
         return ultimo;
     }
-    // Respaldo (no debería pasar): una nota en la 1ª cuerda.
-    ultimo = { notas: [{ cuerda: 0, traste: pos, dedo: 1 }], figura: "negra", pos };
+    // Si con esa escala y ese rango no entran tantas notas juntas, una menos.
+    if (cantidad > 1) return nuevoEvento(cantidad - 1);
+    // Respaldo: una sola nota que sirva en cualquier posición del rango.
+    const [lo, hi] = rangoPos();
+    for (let p = lo; p <= hi; p++)
+        for (let c = 0; c < nCuerdas; c++) {
+            const o = opcionesCuerda(p, c, pcs);
+            if (o.length) {
+                pos = p;
+                ultimo = { notas: [{ cuerda: c, ...o[0] }], figura: "negra", pos };
+                return ultimo;
+            }
+        }
+    ultimo = { notas: [{ cuerda: 0, traste: lo, dedo: 1 }], figura: "negra", pos: lo };
     return ultimo;
 }
 
 const midiDe = (n) => INSTRUMENTOS[cfg.instrumento].cuerdas[n.cuerda] + n.traste;
-const nombreDe = (n, sistema) => (sistema === "latino" ? LATINO : SOST)[midiDe(n) % 12];
+// Con escala, el nombre se escribe como en la escala (en Fa mayor, Sib y no La#).
+function nombreDe(n, sistema) {
+    const pc = midiDe(n) % 12;
+    const escala = escalaDeletreada(cfg.tonica, cfg.escala);
+    const enEscala = escala && escala.find((e) => e.pc === pc);
+    if (enEscala) return (sistema === "latino" ? ESC_LATINO : ESC_LETRAS)[enEscala.letra] + altTxt(enEscala.alt);
+    return (sistema === "latino" ? LATINO : SOST)[pc];
+}
 
 // ---------- Dibujo ----------
 const SVG = "http://www.w3.org/2000/svg";
@@ -213,6 +244,9 @@ function mostrar() {
     $("figura").textContent = `${f.nombre} · ${f.texto}`;
     const alAire = actual.notas.every((n) => n.traste === 0);
     $("posicion").textContent = alAire ? "Cuerdas al aire" : `Dedo 1 en el traste ${actual.pos}`;
+    const esc = nombreEscala(cfg.tonica, cfg.escala, cfg.verNombre === "americano" ? "americano" : "latino");
+    $("escala-chip").textContent = esc;
+    $("escala-chip").hidden = !esc;
     $("nombre").textContent =
         cfg.verNombre === "no" ? "" : [...actual.notas].sort((a, b) => b.cuerda - a.cuerda).map((n) => nombreDe(n, cfg.verNombre)).join(" · ");
 }
@@ -401,7 +435,41 @@ function iniciar() {
     };
     segmentado("instrumento", "instrumento", alCambiar);
     segmentado("cantidad", "cantidad", alCambiar);
-    segmentado("posicion-mano", "posicion", alCambiar);
+    llenarSelectEscala($("tonica"), $("escala"), cfg, () => {
+        guardar();
+        alCambiar();
+    });
+
+    // Rango de trastes: al menos 4 trastes (uno por dedo).
+    const selDesde = $("desde");
+    const selHasta = $("hasta");
+    selDesde.replaceChildren(...Array.from({ length: 13 }, (_, i) => new Option(i, i)));
+    const pintarRango = () => {
+        selHasta.replaceChildren(...Array.from({ length: 15 - (cfg.desde + 3) + 1 }, (_, i) => new Option(cfg.desde + 3 + i, cfg.desde + 3 + i)));
+        selDesde.value = cfg.desde;
+        selHasta.value = cfg.hasta;
+        document.querySelectorAll("#rangos button").forEach((b) => b.classList.toggle("is-on", b.dataset.r === `${cfg.desde}-${cfg.hasta}`));
+    };
+    const ponerRango = (d, h) => {
+        cfg.desde = d;
+        cfg.hasta = Math.max(d + 3, Math.min(15, h));
+        guardar();
+        pintarRango();
+        alCambiar();
+    };
+    if (!(cfg.hasta >= cfg.desde + 3)) cfg.hasta = cfg.desde + 3;
+    pintarRango();
+    selDesde.addEventListener("change", (e) => {
+        const d = Number(e.target.value);
+        ponerRango(d, cfg.hasta - cfg.desde + d); // mantiene el ancho del rango
+    });
+    selHasta.addEventListener("change", (e) => ponerRango(cfg.desde, Number(e.target.value)));
+    document.querySelectorAll("#rangos button").forEach((b) =>
+        b.addEventListener("click", () => {
+            const [d, h] = b.dataset.r.split("-").map(Number);
+            ponerRango(d, h);
+        })
+    );
     dibujarFiguras();
 
     const ponerBpm = (v) => {
