@@ -1,0 +1,462 @@
+// =====================================================================
+// Lectura de tablatura: ritmo arriba, trastes en la tablatura y dedos abajo
+// =====================================================================
+
+const SOST = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const LATINO = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+
+// Cuerdas de arriba hacia abajo, como se ven en la tablatura (1ª cuerda arriba).
+const INSTRUMENTOS = {
+    guitarra: { cuerdas: [64, 59, 55, 50, 45, 40], maxPos: 9 },
+    bajo: { cuerdas: [43, 38, 33, 28], maxPos: 9 },
+    ukelele: { cuerdas: [69, 64, 60, 67], maxPos: 7 },
+};
+
+const FIGURAS = {
+    corchea: { nombre: "Corchea", tiempos: 0.5, texto: "½ tiempo" },
+    negra: { nombre: "Negra", tiempos: 1, texto: "1 tiempo" },
+    blanca: { nombre: "Blanca", tiempos: 2, texto: "2 tiempos" },
+    redonda: { nombre: "Redonda", tiempos: 4, texto: "4 tiempos" },
+};
+
+// ---------- Opciones ----------
+const POR_DEFECTO = {
+    instrumento: "guitarra",
+    cantidad: "1",
+    figuras: ["negra", "blanca"],
+    posicion: "primera",
+    bpm: 60,
+    verNombre: "no",
+    click: true,
+    nota: true,
+    volumen: 70,
+};
+let cfg = { ...POR_DEFECTO, ...JSON.parse(localStorage.getItem("tablatura-config") || "{}") };
+const guardar = () => localStorage.setItem("tablatura-config", JSON.stringify(cfg));
+
+// ---------- Generación ----------
+const azar = (n) => Math.floor(Math.random() * n);
+const elegir = (lista) => lista[azar(lista.length)];
+
+let pos = 1; // traste donde apoya el dedo 1
+let ultimo = null; // último evento (para que las notas no salten de cuerda sin sentido)
+
+// Posibles notas de una cuerda con la mano en `pos`: un dedo por traste, y al aire en 1ª posición.
+function opcionesCuerda(p) {
+    const ops = [];
+    if (p === 1) ops.push({ traste: 0, dedo: 0 });
+    for (let d = 1; d <= 4; d++) ops.push({ traste: p + d - 1, dedo: d });
+    return ops;
+}
+
+function moverMano() {
+    if (cfg.posicion === "primera") {
+        pos = 1;
+        return;
+    }
+    const max = INSTRUMENTOS[cfg.instrumento].maxPos;
+    if (!ultimo) pos = 1 + azar(max);
+    else if (Math.random() < 0.2) {
+        // Cambio de posición corto, como en un ejercicio real.
+        const salto = elegir([-3, -2, -1, 1, 2, 3]);
+        pos = Math.max(1, Math.min(max, pos + salto));
+    }
+}
+
+function nuevoEvento() {
+    moverMano();
+    const nCuerdas = INSTRUMENTOS[cfg.instrumento].cuerdas.length;
+    const cantidad = Math.min(Number(cfg.cantidad), nCuerdas);
+
+    for (let intento = 0; intento < 200; intento++) {
+        // Cuerdas: juntas (como mucho 3 de distancia) y, si es una sola nota, cerca de la anterior.
+        let cuerdas;
+        if (cantidad === 1) {
+            const prev = ultimo ? ultimo.notas[0].cuerda : azar(nCuerdas);
+            const desde = Math.max(0, prev - 2);
+            const hasta = Math.min(nCuerdas - 1, prev + 2);
+            cuerdas = [desde + azar(hasta - desde + 1)];
+        } else {
+            const inicio = azar(nCuerdas);
+            const posibles = [];
+            for (let c = inicio + 1; c < nCuerdas && c - inicio <= 3; c++) posibles.push(c);
+            if (posibles.length < cantidad - 1) continue;
+            const resto = [...posibles].sort(() => Math.random() - 0.5).slice(0, cantidad - 1);
+            cuerdas = [inicio, ...resto].sort((a, b) => a - b);
+        }
+
+        const notas = cuerdas.map((cuerda) => ({ cuerda, ...elegir(opcionesCuerda(pos)) }));
+
+        // Cada dedo pisa una sola nota.
+        const dedos = notas.filter((n) => n.dedo > 0).map((n) => n.dedo);
+        if (new Set(dedos).size !== dedos.length) continue;
+        // Sin zigzag: los dedos avanzan en un solo sentido de cuerda a cuerda (como en los acordes).
+        if (dedos.length >= 3) {
+            const sube = dedos.every((d, i) => i === 0 || d > dedos[i - 1]);
+            const baja = dedos.every((d, i) => i === 0 || d < dedos[i - 1]);
+            if (!sube && !baja) continue;
+        }
+        // Que no se repita igual la nota anterior.
+        if (ultimo && JSON.stringify(ultimo.notas) === JSON.stringify(notas)) continue;
+
+        const figura = elegir(cfg.figuras.length ? cfg.figuras : ["negra"]);
+        ultimo = { notas, figura, pos };
+        return ultimo;
+    }
+    // Respaldo (no debería pasar): una nota en la 1ª cuerda.
+    ultimo = { notas: [{ cuerda: 0, traste: pos, dedo: 1 }], figura: "negra", pos };
+    return ultimo;
+}
+
+const midiDe = (n) => INSTRUMENTOS[cfg.instrumento].cuerdas[n.cuerda] + n.traste;
+const nombreDe = (n, sistema) => (sistema === "latino" ? LATINO : SOST)[midiDe(n) % 12];
+
+// ---------- Dibujo ----------
+const SVG = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, texto) {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+}
+
+const $ = (id) => document.getElementById(id);
+const ESP = 18; // distancia entre cuerdas
+const Y_RITMO = 78; // línea donde van las figuras
+const Y_TAB = 112; // primera cuerda
+let ANCHO = 520;
+let X_ACTUAL = 230;
+let X_SIGUIENTE = 400;
+
+function medidas() {
+    const angosto = $("partitura").clientWidth < 460;
+    ANCHO = angosto ? 340 : 520;
+    X_ACTUAL = angosto ? 165 : 230;
+    X_SIGUIENTE = angosto ? 270 : 400;
+}
+
+function dibujar(actual, siguiente) {
+    medidas();
+    const nC = INSTRUMENTOS[cfg.instrumento].cuerdas.length;
+    const yAbajo = Y_TAB + (nC - 1) * ESP;
+    const alto = yAbajo + 30 + 3 * 17 + 10;
+    const s = svg("svg", { viewBox: `0 0 ${ANCHO} ${alto}`, class: "pentagrama tab" });
+
+    // Indicación de tempo arriba a la izquierda
+    const tempo = svg("text", { x: 20, y: 30, class: "tab-tempo" });
+    tempo.append(svg("tspan", { class: "tab-tempo__nota" }, "♩"), svg("tspan", {}, ` = ${cfg.bpm}`));
+    s.append(tempo);
+
+    // Cuerdas
+    for (let c = 0; c < nC; c++) {
+        const y = Y_TAB + c * ESP;
+        s.append(svg("line", { x1: 20, x2: ANCHO - 10, y1: y, y2: y, class: "linea" }));
+    }
+    s.append(svg("line", { x1: 20, x2: 20, y1: Y_TAB, y2: yAbajo, class: "linea linea--barra" }));
+    // "TAB" en vertical
+    const yMedio = (Y_TAB + yAbajo) / 2;
+    // "TAB" ocupa el alto de las cuerdas (más apretado en bajo y ukelele, que tienen 4).
+    const paso = Math.min(24, (yAbajo - Y_TAB) / 3);
+    ["T", "A", "B"].forEach((l, i) =>
+        s.append(svg("text", { x: 40, y: yMedio + (i - 1) * paso + 5, class: "tab-clave", "font-size": nC > 4 ? 17 : 14 }, l))
+    );
+    s.append(svg("text", { x: 14, y: yAbajo + 36, class: "tab-dedo-titulo" }, "Dedo"));
+
+    if (actual) s.append(evento(actual, X_ACTUAL, yAbajo, "nota--actual"));
+    if (siguiente) s.append(evento(siguiente, X_SIGUIENTE, yAbajo, "nota--siguiente"));
+    return s;
+}
+
+function evento(ev, x, yAbajo, clase) {
+    const g = svg("g", { class: `nota ${clase}` });
+
+    // Figura rítmica arriba
+    const hueca = ev.figura === "blanca" || ev.figura === "redonda";
+    if (ev.figura === "redonda") {
+        g.append(svg("ellipse", { cx: x, cy: Y_RITMO, rx: 7.5, ry: 5, class: "cabeza cabeza--hueca cabeza--redonda" }));
+    } else {
+        g.append(svg("ellipse", { cx: x, cy: Y_RITMO, rx: 6.5, ry: 4.6, transform: `rotate(-20 ${x} ${Y_RITMO})`, class: `cabeza ${hueca ? "cabeza--hueca" : ""}` }));
+        const xp = x + 5.9;
+        g.append(svg("line", { x1: xp, x2: xp, y1: Y_RITMO, y2: Y_RITMO - 34, class: "plica" }));
+        if (ev.figura === "corchea") g.append(svg("path", { d: `M ${xp} ${Y_RITMO - 34} c 1 9 11 11 9 24`, class: "corchete" }));
+    }
+
+    // Trastes sobre las cuerdas, con un fondo que "corta" la línea
+    for (const n of ev.notas) {
+        const y = Y_TAB + n.cuerda * ESP;
+        const ancho = n.traste >= 10 ? 22 : 14;
+        g.append(svg("rect", { x: x - ancho / 2, y: y - 9, width: ancho, height: 18, class: "tab-fondo" }));
+        g.append(svg("text", { x, y: y + 6, class: "tab-traste" }, n.traste));
+    }
+
+    // Dedos abajo, en el mismo orden que las cuerdas
+    [...ev.notas]
+        .sort((a, b) => a.cuerda - b.cuerda)
+        .forEach((n, i) => g.append(svg("text", { x, y: yAbajo + 36 + i * 17, class: "tab-dedo" }, n.dedo)));
+    return g;
+}
+
+// ---------- Pantalla ----------
+let cola = [];
+let indice = 0;
+
+function actualYSiguiente() {
+    while (cola.length < indice + 2) cola.push(nuevoEvento());
+    return [cola[indice], cola[indice + 1]];
+}
+
+function mostrar() {
+    const [actual, siguiente] = actualYSiguiente();
+    $("partitura").replaceChildren(dibujar(actual, siguiente));
+    const f = FIGURAS[actual.figura];
+    $("figura").textContent = `${f.nombre} · ${f.texto}`;
+    const alAire = actual.notas.every((n) => n.traste === 0);
+    $("posicion").textContent = alAire ? "Cuerdas al aire" : `Dedo 1 en el traste ${actual.pos}`;
+    $("nombre").textContent =
+        cfg.verNombre === "no" ? "" : [...actual.notas].sort((a, b) => b.cuerda - a.cuerda).map((n) => nombreDe(n, cfg.verNombre)).join(" · ");
+}
+
+function reiniciar() {
+    cola = [];
+    indice = 0;
+    ultimo = null;
+    pos = 1;
+    mostrar();
+}
+
+// ---------- Audio ----------
+let ctx = null;
+let master = null;
+let sonando = false;
+let timer = null;
+let proximoPulso = 0;
+let numPulso = 0;
+let proximoEvento = 0;
+let programado = 0;
+
+function iniciarAudio() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = cfg.volumen / 100;
+    master.connect(ctx.destination);
+}
+
+function click(t, acento) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.value = acento ? 1500 : 1000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(acento ? 0.5 : 0.3, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + 0.06);
+}
+
+function sonar(ev, t, dur) {
+    const largo = Math.max(0.25, Math.min(dur * 0.95, 2));
+    ev.notas.forEach((n, i) => {
+        const m = midiDe(n);
+        const grave = m < 52;
+        const f = 440 * Math.pow(2, (m - 69) / 12);
+        const ti = t + i * 0.012;
+        const g = ctx.createGain();
+        const filtro = ctx.createBiquadFilter();
+        filtro.type = "lowpass";
+        filtro.frequency.setValueAtTime(3000, ti);
+        filtro.frequency.exponentialRampToValueAtTime(600, ti + largo);
+        const vol = (0.18 / Math.sqrt(ev.notas.length)) * (grave ? 1.5 : 1);
+        g.gain.setValueAtTime(0.0001, ti);
+        g.gain.exponentialRampToValueAtTime(vol, ti + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, ti + largo);
+        filtro.connect(g).connect(master);
+        const capas = [[1, "sawtooth", 0.7], [2, "sine", grave ? 0.6 : 0.2], [3, "sine", grave ? 0.3 : 0]];
+        for (const [mult, tipo, nivel] of capas) {
+            if (!nivel) continue;
+            const o = ctx.createOscillator();
+            const og = ctx.createGain();
+            o.type = tipo;
+            o.frequency.value = f * mult;
+            og.gain.value = nivel;
+            o.connect(og).connect(filtro);
+            o.start(ti);
+            o.stop(ti + largo + 0.05);
+        }
+    });
+}
+
+function marcarPulso(n) {
+    const puntos = $("pulsos").children;
+    for (let i = 0; i < puntos.length; i++) puntos[i].classList.toggle("is-on", i === n);
+}
+
+const enMs = (t) => Math.max(0, (t - ctx.currentTime) * 1000);
+
+function programar() {
+    const seg = 60 / cfg.bpm;
+    const limite = ctx.currentTime + 0.12;
+
+    while (proximoPulso < limite) {
+        const t = proximoPulso;
+        const n = numPulso;
+        if (cfg.click) click(t, n % 4 === 0);
+        setTimeout(() => {
+            if (!sonando) return;
+            marcarPulso(n % 4);
+            if (n < 4) $("nombre").textContent = `${4 - n}…`;
+        }, enMs(t));
+        numPulso++;
+        proximoPulso += seg;
+    }
+
+    while (proximoEvento < limite) {
+        const t = proximoEvento;
+        const i = programado;
+        while (cola.length < i + 2) cola.push(nuevoEvento());
+        const ev = cola[i];
+        const dur = FIGURAS[ev.figura].tiempos * seg;
+        if (cfg.nota) sonar(ev, t, dur);
+        setTimeout(() => {
+            if (!sonando) return;
+            indice = i;
+            mostrar();
+        }, enMs(t));
+        programado++;
+        proximoEvento += dur;
+    }
+}
+
+function empezar() {
+    iniciarAudio();
+    ctx.resume();
+    sonando = true;
+    const seg = 60 / cfg.bpm;
+    const inicio = ctx.currentTime + 0.1;
+    proximoPulso = inicio;
+    numPulso = 0;
+    proximoEvento = inicio + 4 * seg; // 4 clicks de cuenta
+    programado = indice;
+    timer = setInterval(programar, 25);
+    programar();
+    $("btn-play").textContent = "■ Parar";
+    $("btn-play").classList.add("is-playing");
+}
+
+function parar() {
+    sonando = false;
+    clearInterval(timer);
+    marcarPulso(-1);
+    $("btn-play").textContent = "▶ Empezar";
+    $("btn-play").classList.remove("is-playing");
+    mostrar();
+}
+
+// ---------- Controles ----------
+function segmentado(id, clave, alCambiar) {
+    const cont = $(id);
+    const pintar = () => cont.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", b.dataset.v === String(cfg[clave])));
+    cont.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        cfg[clave] = b.dataset.v;
+        pintar();
+        guardar();
+        alCambiar && alCambiar();
+    });
+    pintar();
+}
+
+function dibujarFiguras() {
+    $("figuras").replaceChildren(
+        ...Object.entries(FIGURAS).map(([k, f]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip-t" + (cfg.figuras.includes(k) ? " is-on" : "");
+            b.textContent = f.nombre;
+            b.addEventListener("click", () => {
+                const quedan = cfg.figuras.includes(k) ? cfg.figuras.filter((x) => x !== k) : [...cfg.figuras, k];
+                if (!quedan.length) return;
+                cfg.figuras = quedan;
+                guardar();
+                dibujarFiguras();
+                reiniciar();
+            });
+            return b;
+        })
+    );
+}
+
+function iniciar() {
+    $("btn-salir").addEventListener("click", () => {
+        parar();
+        sessionStorage.removeItem("portal-alumno");
+        location.href = "index.html";
+    });
+
+    const alCambiar = () => {
+        if (sonando) parar();
+        reiniciar();
+    };
+    segmentado("instrumento", "instrumento", alCambiar);
+    segmentado("cantidad", "cantidad", alCambiar);
+    segmentado("posicion-mano", "posicion", alCambiar);
+    dibujarFiguras();
+
+    const ponerBpm = (v) => {
+        cfg.bpm = Math.max(30, Math.min(160, v));
+        $("bpm").value = cfg.bpm;
+        $("bpm-txt").textContent = cfg.bpm;
+        guardar();
+        if (!sonando && cola.length) mostrar(); // actualiza la indicación de tempo
+    };
+    ponerBpm(cfg.bpm);
+    $("bpm").addEventListener("input", (e) => ponerBpm(Number(e.target.value)));
+    document.querySelectorAll("[data-bpm]").forEach((b) => b.addEventListener("click", () => ponerBpm(cfg.bpm + Number(b.dataset.bpm))));
+
+    $("ver-nombre").value = cfg.verNombre;
+    $("ver-nombre").addEventListener("change", (e) => {
+        cfg.verNombre = e.target.value;
+        guardar();
+        mostrar();
+    });
+
+    $("snd-click").checked = cfg.click;
+    $("snd-nota").checked = cfg.nota;
+    $("snd-click").addEventListener("change", (e) => ((cfg.click = e.target.checked), guardar()));
+    $("snd-nota").addEventListener("change", (e) => ((cfg.nota = e.target.checked), guardar()));
+    $("volumen").value = cfg.volumen;
+    $("volumen").addEventListener("input", (e) => {
+        cfg.volumen = Number(e.target.value);
+        if (master) master.gain.value = cfg.volumen / 100;
+        guardar();
+    });
+
+    $("btn-play").addEventListener("click", () => (sonando ? parar() : empezar()));
+    $("btn-sig").addEventListener("click", () => {
+        if (sonando) parar();
+        indice++;
+        mostrar();
+        if (cfg.nota) {
+            iniciarAudio();
+            ctx.resume();
+            sonar(cola[indice], ctx.currentTime + 0.02, 1.2);
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            sonando ? parar() : empezar();
+        }
+    });
+
+    if (document.fonts) document.fonts.ready.then(mostrar);
+    let ancho = innerWidth;
+    addEventListener("resize", () => {
+        if (Math.abs(innerWidth - ancho) > 40) (ancho = innerWidth), mostrar();
+    });
+    mostrar();
+}
+
+if (sessionStorage.getItem("portal-alumno")) iniciar();

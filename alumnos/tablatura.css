@@ -1,0 +1,84 @@
+/* Lectura de tablatura (usa lectura.css y acordes.css) */
+
+.tab .tab-tempo {
+    font: 600 15px var(--sans);
+    fill: var(--ink);
+}
+
+.tab .tab-tempo__nota {
+    font-family: "Noto Music", serif;
+    font-size: 22px;
+}
+
+.tab .tab-clave {
+    font-weight: 700;
+    font-family: var(--serif);
+    fill: var(--ink);
+    text-anchor: middle;
+}
+
+.tab .tab-fondo {
+    fill: #fbf8f1; /* mismo fondo que la tarjeta: "corta" la cuerda detrás del número */
+}
+
+/* Lo que viene: gris sólido (sin transparencia, así las cuerdas no se ven a través del número). */
+.tab .nota--siguiente {
+    opacity: 1;
+}
+
+.tab .nota--siguiente .tab-traste,
+.tab .nota--siguiente .tab-dedo,
+.tab .nota--siguiente .cabeza:not(.cabeza--hueca) {
+    fill: #bdb5a8;
+}
+
+.tab .nota--siguiente .cabeza,
+.tab .nota--siguiente .plica,
+.tab .nota--siguiente .corchete {
+    stroke: #bdb5a8;
+}
+
+.tab .cabeza--hueca {
+    fill: #fbf8f1;
+}
+
+.tab .tab-traste {
+    font: 700 17px var(--sans);
+    fill: var(--ink);
+    text-anchor: middle;
+}
+
+.tab .tab-dedo {
+    font: 700 14px var(--sans);
+    fill: var(--ink-soft);
+    text-anchor: middle;
+}
+
+.tab .tab-dedo-titulo {
+    font: 600 10px var(--sans);
+    fill: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.tab .nota--actual .tab-traste,
+.tab .nota--actual .tab-dedo {
+    fill: var(--accent);
+}
+
+.rnd-top {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.opt__nota {
+    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+}
+
+#posicion-mano button {
+    font-size: 0.82rem;
+}

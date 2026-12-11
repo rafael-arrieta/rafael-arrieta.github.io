@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <title>Tablatura · Portal de alumnos</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&family=Noto+Music&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="stylesheet" href="portal.css" />
+        <link rel="stylesheet" href="acordes.css" />
+        <link rel="stylesheet" href="lectura.css" />
+        <link rel="stylesheet" href="tablatura.css" />
+        <script>
+            // Solo para alumnos con sesión iniciada.
+            if (!sessionStorage.getItem("portal-alumno")) location.replace("index.html?volver=tablatura.html");
+        </script>
+    </head>
+    <body class="portal">
+        <header class="header is-scrolled">
+            <div class="container header__inner">
+                <a href="../index.html" class="logo">
+                    <span class="logo__mark" aria-hidden="true">♪</span>
+                    <span>Rafael Arrieta</span>
+                </a>
+                <div class="portal-actions">
+                    <nav class="portal-nav" aria-label="Portal">
+                        <a href="index.html">Mi panel</a>
+                        <a href="acordes.html">Acordes</a>
+                        <a href="lectura.html">Lectura</a>
+                        <a href="tablatura.html" aria-current="page">Tablatura</a>
+                        <a href="afinador.html">Afinador</a>
+                    </nav>
+                    <button class="btn btn--small" id="btn-salir">Salir</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container portal-main">
+            <div class="dash-head">
+                <p class="eyebrow">Herramientas</p>
+                <h1>Lectura de tablatura</h1>
+                <p class="dash-head__meta">Tocá lo que está en color, con el dedo que indica abajo. Lo gris es lo que viene.</p>
+            </div>
+
+            <div class="rnd">
+                <!-- Pentagrama -->
+                <section class="box rnd-stage">
+                    <div class="rnd-top">
+                        <span class="rnd-chip" id="posicion"></span>
+                        <span class="rnd-chip rnd-chip--soft" id="figura"></span>
+                    </div>
+
+                    <div class="partitura" id="partitura"></div>
+
+                    <p class="lec-nombre" id="nombre" aria-live="polite"></p>
+
+                    <div class="rnd-beats" id="pulsos" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+
+                    <div class="rnd-controls">
+                        <button class="btn" id="btn-play">▶ Empezar</button>
+                        <button class="btn btn--ghost" id="btn-sig">Siguiente nota</button>
+                    </div>
+                    <p class="lec-ayuda">Antes de arrancar suenan 4 clicks de cuenta. Barra espaciadora: empezar / parar.</p>
+                </section>
+
+                <!-- Opciones -->
+                <section class="box rnd-settings">
+                    <h2 class="box__title">Opciones</h2>
+
+                    <div class="opt">
+                        <span class="opt__label">Instrumento</span>
+                        <div class="seg" id="instrumento">
+                            <button data-v="guitarra">Guitarra</button>
+                            <button data-v="bajo">Bajo</button>
+                            <button data-v="ukelele">Ukelele</button>
+                        </div>
+                    </div>
+
+
+                    <div class="opt">
+                        <span class="opt__label">Notas a la vez</span>
+                        <div class="seg" id="cantidad">
+                            <button data-v="1">1 nota</button>
+                            <button data-v="2">2 notas</button>
+                            <button data-v="3">3 notas</button>
+                        </div>
+                    </div>
+
+                    <div class="opt">
+                        <span class="opt__label">Figuras</span>
+                        <div class="chips" id="figuras"></div>
+                    </div>
+
+                    <div class="opt">
+                        <span class="opt__label">Posición de la mano</span>
+                        <div class="seg" id="posicion-mano">
+                            <button data-v="primera">1ª posición (con cuerdas al aire)</button>
+                            <button data-v="mastil">Por el mástil</button>
+                        </div>
+                        <p class="opt__nota">Un dedo por traste: el dedo 1 en el traste que indica arriba, el 2 en el siguiente, y así. 0 es cuerda al aire.</p>
+                    </div>
+
+                    <div class="opt">
+                        <span class="opt__label">Tempo: <strong id="bpm-txt">60</strong> bpm</span>
+                        <div class="tempo">
+                            <button class="icon-btn" data-bpm="-5" aria-label="Más lento">−</button>
+                            <input type="range" id="bpm" min="30" max="160" step="1" />
+                            <button class="icon-btn" data-bpm="5" aria-label="Más rápido">+</button>
+                        </div>
+                    </div>
+
+                    <div class="opt opt--row">
+                        <label>
+                            Nombre de la nota
+                            <select id="ver-nombre">
+                                <option value="no">No mostrar</option>
+                                <option value="latino">Do, Re, Mi</option>
+                                <option value="americano">C, D, E</option>
+                            </select>
+                        </label>
+                        <label>
+                            Sonido
+                            <span class="toggles toggles--col">
+                                <label class="check"><input type="checkbox" id="snd-click" /> <span>Click</span></label>
+                                <label class="check"><input type="checkbox" id="snd-nota" /> <span>Nota</span></label>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="opt">
+                        <label class="vol">
+                            Volumen
+                            <input type="range" id="volumen" min="0" max="100" />
+                        </label>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <script src="tablatura.js"></script>
+    </body>
+</html>
