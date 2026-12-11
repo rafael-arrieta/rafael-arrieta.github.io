@@ -124,8 +124,163 @@ function simbolo(ac, cifrado) {
 }
 
 // ---------- Digitaciones (guitarra y ukelele) ----------
-// Prueba todas las combinaciones tocables en ventanas de 4 trastes y se queda con las mejores.
+
+// Asigna dedos (1 índice … 4 meñique) a una digitación y detecta la cejilla.
+// Devuelve { dedos, cejillas } o null si no se puede pisar con una mano.
+function digitar(trastes) {
+    const dedos = trastes.map((f) => (f > 0 ? null : 0));
+    const pis = trastes.map((f, i) => ({ f, i })).filter((x) => x.f > 0);
+    if (!pis.length) return { dedos, cejillas: [] };
+    const min = Math.min(...pis.map((x) => x.f));
+    const orden = (lista) => [...lista].sort((a, b) => a.f - b.f || a.i - b.i);
+
+    // Reparte dedos desde `primero`, respetando un dedo por traste cuando se puede.
+    const repartir = (lista, primero, base) => {
+        let d = primero - 1;
+        for (const x of orden(lista)) {
+            d = Math.max(d + 1, Math.min(4, x.f - base + 1));
+            if (d > 4) return false;
+            dedos[x.i] = d;
+        }
+        return true;
+    };
+
+    // Sin cejilla: hasta 4 notas pisadas.
+    if (pis.length <= 4) {
+        if (repartir(pis, 1, min)) return { dedos, cejillas: [] };
+        // Si la distancia no deja, en orden simple.
+        let d = 0;
+        for (const x of orden(pis)) dedos[x.i] = ++d;
+        return { dedos, cejillas: [] };
+    }
+
+    // Con cejilla: el índice aprieta todas las cuerdas del traste más bajo.
+    const enMin = pis.filter((x) => x.f === min).map((x) => x.i);
+    const desde = Math.min(...enMin);
+    const hasta = Math.max(...enMin);
+    // La cejilla no puede tapar una cuerda que tiene que sonar al aire.
+    for (let i = desde; i <= hasta; i++) if (trastes[i] === 0) return null;
+    for (const i of enMin) dedos[i] = 1;
+    if (!repartir(pis.filter((x) => x.f > min), 2, min)) return null;
+    return { dedos, cejillas: [{ traste: min, desde, hasta, dedo: 1 }] };
+}
+
+// ¿Esta digitación corresponde al acorde? (mismas reglas que la búsqueda)
+function sirveDigitacion(ac, inst, fr) {
+    const afin = INSTRUMENTOS[inst].afinacion;
+    if (fr.length !== afin.length) return false;
+    const pcs = new Set(ac.tonos.map((t) => t.nota.pc));
+    const presentes = new Set();
+    let grave = Infinity;
+    let tocadas = 0;
+    for (let i = 0; i < fr.length; i++) {
+        if (fr[i] < 0) continue;
+        const midi = afin[i] + fr[i];
+        if (!pcs.has(midi % 12)) return false; // nada de notas que no son del acorde
+        presentes.add(midi % 12);
+        grave = Math.min(grave, midi);
+        tocadas++;
+    }
+    if (tocadas < INSTRUMENTOS[inst].minCuerdas) return false;
+    for (const t of ac.tonos) if (!t.opcional && !presentes.has(t.nota.pc)) return false;
+    const exigeBajo = !(inst === "ukelele" && ac.inv === 0);
+    return !exigeBajo || grave % 12 === ac.bajo.nota.pc;
+}
+
+// Formas móviles de cejilla de toda la vida (guitarra): con forma de Mi (fundamental en la 6ª)
+// y de La (fundamental en la 5ª). [trastes relativos a la fundamental, dedos]
+const FORMAS_CEJILLA = {
+    M: [["E", [0, 2, 2, 1, 0, 0], [1, 3, 4, 2, 1, 1]], ["A", [null, 0, 2, 2, 2, 0], [0, 1, 2, 3, 4, 1]]],
+    m: [["E", [0, 2, 2, 0, 0, 0], [1, 3, 4, 1, 1, 1]], ["A", [null, 0, 2, 2, 1, 0], [0, 1, 3, 4, 2, 1]]],
+    7: [["E", [0, 2, 0, 1, 0, 0], [1, 3, 1, 2, 1, 1]], ["A", [null, 0, 2, 0, 2, 0], [0, 1, 3, 1, 4, 1]]],
+    m7: [["E", [0, 2, 0, 0, 0, 0], [1, 3, 1, 1, 1, 1]], ["A", [null, 0, 2, 0, 1, 0], [0, 1, 3, 1, 2, 1]]],
+    maj7: [["A", [null, 0, 2, 1, 2, 0], [0, 1, 3, 2, 4, 1]]],
+};
+
+function formasCejilla(ac) {
+    return (FORMAS_CEJILLA[ac.tipo] || [])
+        .map(([forma, rel, dedos]) => {
+            const r = (ac.raiz.pc - (forma === "E" ? 4 : 9) + 12) % 12;
+            if (r === 0) return null; // con 0 es el acorde abierto, que ya está en el banco
+            const trastes = rel.map((x) => (x === null ? -1 : x + r));
+            return `${trastes.join(",")}|${dedos.join(",")}|${r}`;
+        })
+        .filter(Boolean);
+}
+
+// Digitaciones del banco de acordes reales (chords-db), con sus dedos y cejillas.
+function desdeBanco(ac, inst) {
+    const banco = window.ACORDES_DB && window.ACORDES_DB[inst];
+    const filas = [...((banco && banco[`${ac.raiz.pc}:${ac.tipo}`]) || []), ...(inst === "guitarra" ? formasCejilla(ac) : [])];
+    const res = [];
+    for (const fila of filas) {
+        const [t, d, c] = fila.split("|");
+        const trastes = t.split(",").map(Number);
+        if (!sirveDigitacion(ac, inst, trastes)) continue;
+        const dedos = d.split(",").map(Number);
+        const cejillas = (c ? c.split(",").map(Number) : []).map((traste) => {
+            const cuerdas = trastes.map((f, i) => (f === traste ? i : -1)).filter((i) => i >= 0);
+            const dedo = Math.min(...cuerdas.map((i) => dedos[i]).filter((x) => x > 0));
+            const con = cuerdas.filter((i) => dedos[i] === dedo);
+            return { traste, desde: Math.min(...con), hasta: Math.max(...con), dedo };
+        }).filter((cj) => cj.hasta > cj.desde);
+        res.push({ trastes, dedos, cejillas, banco: true });
+    }
+    return res;
+}
+
+// Qué tan cómoda y completa es una digitación (más es mejor).
+function puntuar(ac, inst, fr, mano) {
+    const afin = INSTRUMENTOS[inst].afinacion;
+    const tocadas = [];
+    for (let i = 0; i < fr.length; i++) if (fr[i] >= 0) tocadas.push(i);
+    let mudas = 0;
+    for (let i = tocadas[0]; i <= tocadas[tocadas.length - 1]; i++) if (fr[i] < 0) mudas++;
+    const pisadas = tocadas.map((i) => fr[i]).filter((f) => f > 0);
+    const presentes = new Set(tocadas.map((i) => (afin[i] + fr[i]) % 12));
+    const grave = Math.min(...tocadas.map((i) => afin[i] + fr[i]));
+
+    let puntaje = tocadas.length * 3 - mudas * 4;
+    puntaje -= (pisadas.reduce((a, f) => a + f, 0) / Math.max(1, pisadas.length)) * 0.35;
+    if (pisadas.length > 4) puntaje -= 2;
+    if (mano && mano.cejillas.length) puntaje -= 1;
+    // Muy arriba del mástil: mejor ofrecer primero la posición baja.
+    if (pisadas.length) puntaje -= Math.max(0, Math.min(...pisadas) - 4) * 0.8;
+    // Cuerdas al aire mezcladas con trastes altos: incómodo y poco usado.
+    if (pisadas.length && tocadas.some((i) => fr[i] === 0) && Math.max(...pisadas) > 4) puntaje -= 5;
+    if (inst === "ukelele" && ac.inv === 0 && grave % 12 === ac.bajo.nota.pc) puntaje += 0.5;
+    for (const t of ac.tonos) if (t.opcional && presentes.has(t.nota.pc)) puntaje += 0.8;
+    // En posición fundamental, mejor si el bajo está en las cuerdas graves.
+    if (inst === "guitarra" && tocadas[0] > 2) puntaje -= 1.5;
+    return puntaje;
+}
+
+// Junta las del banco y las calculadas, ordenadas por comodidad (las reales van primero, salvo que el banco no tenga la forma cómoda).
 function buscarDigitaciones(ac, inst) {
+    const vistas = new Set();
+    const todas = [];
+    for (const d of desdeBanco(ac, inst)) {
+        const clave = d.trastes.join(",");
+        if (vistas.has(clave)) continue;
+        // Si el banco trae dedos mal cargados, se recalculan.
+        const dedosOk = d.trastes.every((f, i) => f <= 0 || (d.dedos[i] >= 1 && d.dedos[i] <= 4));
+        const mano = dedosOk ? d : digitar(d.trastes);
+        if (!mano) continue;
+        vistas.add(clave);
+        todas.push({ ...d, dedos: mano.dedos, cejillas: mano.cejillas, puntaje: puntuar(ac, inst, d.trastes, mano) + 6 });
+    }
+    for (const d of generarDigitaciones(ac, inst)) {
+        const clave = d.trastes.join(",");
+        if (vistas.has(clave)) continue;
+        vistas.add(clave);
+        todas.push({ ...d, ...digitar(d.trastes) });
+    }
+    return todas.sort((a, b) => b.puntaje - a.puntaje).slice(0, 8);
+}
+
+// Cuando el banco no tiene la digitación (por ejemplo, ciertas inversiones), se calcula:
+// prueba todas las combinaciones tocables en ventanas de 4 trastes y se queda con las mejores.
+function generarDigitaciones(ac, inst) {
     const cfg = INSTRUMENTOS[inst];
     const pcs = new Set(ac.tonos.map((t) => t.nota.pc));
     const necesarias = new Set(ac.tonos.filter((t) => !t.opcional).map((t) => t.nota.pc));
@@ -176,24 +331,17 @@ function buscarDigitaciones(ac, inst) {
         if (exigeBajo && grave % 12 !== bajoPc) return;
         for (const pc of necesarias) if (!presentes.has(pc)) return;
 
-        // Dedos: hasta 4, o cejilla en el traste más bajo.
+        // Dedos: hasta 4, o cejilla en el traste más bajo (sin tapar cuerdas al aire).
         const pisadas = tocadas.map((i) => fr[i]).filter((f) => f > 0);
         if (pisadas.length) {
             const min = Math.min(...pisadas);
             const max = Math.max(...pisadas);
             if (max - min > 3) return;
-            if (pisadas.length > 4 && pisadas.filter((f) => f > min).length > 3) return;
         }
+        const mano = digitar(fr);
+        if (!mano) return;
 
-        let puntaje = tocadas.length * 3 - mudas * 4;
-        puntaje -= (pisadas.reduce((a, f) => a + f, 0) / Math.max(1, pisadas.length)) * 0.35;
-        if (pisadas.length > 4) puntaje -= 2;
-        // Cuerdas al aire mezcladas con trastes altos: incómodo y poco usado.
-        if (pisadas.length && tocadas.some((i) => fr[i] === 0) && Math.max(...pisadas) > 4) puntaje -= 5;
-        if (inst === "ukelele" && !exigeBajo && grave % 12 === bajoPc) puntaje += 0.5;
-        for (const pc of opcionales) if (presentes.has(pc)) puntaje += 0.8;
-        // En posición fundamental, mejor si el bajo está en las cuerdas graves.
-        if (inst === "guitarra" && tocadas[0] > 2) puntaje -= 1.5;
+        const puntaje = puntuar(ac, inst, fr, mano);
 
         const clave = fr.join(",");
         if (!vistas.has(clave) || vistas.get(clave).puntaje < puntaje) {
@@ -270,6 +418,7 @@ const POR_DEFECTO = {
     pianoInv: "derecha",
     pianoIzq: "nota",
     pianoManos: "juntas",
+    etiquetas: "dedos",
     cifrado: "americano",
     click: true,
     acorde: true,
@@ -384,6 +533,15 @@ function diagramaCuerdas(ac, dig, inst) {
     }
     if (inicio > 1) s.append(svg("text", { x: x0 - 14, y: y0 + alto / 2 + 5, class: "diag-fret", "text-anchor": "end" }, `${inicio}`));
 
+    // Cejilla: una barra debajo de los puntos, de la cuerda más grave a la más aguda que aprieta.
+    for (const cj of dig.cejillas || []) {
+        const y = y0 + (cj.traste - inicio + 0.5) * alto;
+        const xa = x0 + cj.desde * sep;
+        const xb = x0 + cj.hasta * sep;
+        s.append(svg("rect", { x: xa - 14, y: y - 14, width: xb - xa + 28, height: 28, rx: 14, class: "cejilla" }));
+    }
+    const conDedos = cfg.etiquetas !== "intervalos" && dig.dedos;
+
     // nota más grave (bajo)
     let grave = Infinity;
     dig.trastes.forEach((f, i) => f >= 0 && (grave = Math.min(grave, afin[i] + f)));
@@ -402,7 +560,7 @@ function diagramaCuerdas(ac, dig, inst) {
         } else {
             const y = y0 + (f - inicio + 0.5) * alto;
             s.append(svg("circle", { cx: x, cy: y, r: 14, class: esBajo ? "dedo dedo--bajo" : "dedo" }));
-            s.append(svg("text", { x, y: y + 4.5, class: "dedo-txt", "text-anchor": "middle" }, etiquetaIntervalo(t)));
+            s.append(svg("text", { x, y: y + 4.5, class: "dedo-txt", "text-anchor": "middle" }, conDedos ? dig.dedos[i] || "" : etiquetaIntervalo(t)));
         }
         s.append(svg("text", { x, y: y0 + alto * trastes + 26, class: "diag-nota", "text-anchor": "middle" }, nombreNota(t.nota, cfg.cifrado)));
     });
@@ -512,7 +670,15 @@ function mostrar() {
         $("diagrama").replaceChildren(diagramaPiano(ac));
     } else {
         const dig = ac.digitaciones[digIndex % ac.digitaciones.length];
-        $("diagrama").replaceChildren(diagramaCuerdas(ac, dig, cfg.instrumento));
+        const pie = document.createElement("p");
+        pie.className = "diag-pie";
+        const cj = dig.cejillas && dig.cejillas[0];
+        pie.textContent = cj
+            ? `Cejilla en el traste ${cj.traste}${cj.dedo !== 1 ? ` con el dedo ${cj.dedo}` : ""}`
+            : cfg.etiquetas !== "intervalos"
+              ? "1 índice · 2 medio · 3 anular · 4 meñique"
+              : "";
+        $("diagrama").replaceChildren(diagramaCuerdas(ac, dig, cfg.instrumento), pie);
     }
     $("btn-digitacion").hidden = cfg.instrumento === "piano" || ac.digitaciones.length < 2;
 }
@@ -776,7 +942,11 @@ function iniciar() {
         location.href = "index.html";
     });
 
-    const verPiano = () => ($("opciones-piano").hidden = cfg.instrumento !== "piano");
+    const verPiano = () => {
+        $("opciones-piano").hidden = cfg.instrumento !== "piano";
+        $("opciones-cuerdas").hidden = cfg.instrumento === "piano";
+    };
+    segmentado("etiquetas", "etiquetas", mostrar);
     verPiano();
     $("piano-inv").value = cfg.pianoInv;
     $("piano-izq").value = cfg.pianoIzq;

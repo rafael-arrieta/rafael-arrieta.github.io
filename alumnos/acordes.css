@@ -64,7 +64,8 @@
 
 .rnd-diagram {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     min-height: 200px;
 }
 
@@ -436,4 +437,17 @@
 
 .mano.is-muted figcaption::after {
     content: " · no toca";
+}
+
+/* ---------- Cejilla y dedos ---------- */
+.diag .cejilla {
+    fill: var(--green);
+}
+
+.diag-pie {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-align: center;
 }

@@ -52,3 +52,7 @@ Si el repo se llama `TU-USUARIO.github.io`, la web queda directo en `https://TU-
 - Cuando el alumno tilda una tarea, se guarda en su dispositivo. Vos no lo ves.
 - Las contraseñas generadas (tipo `tambor-ceibo-lima-482`) son fuertes. Si ponés una a mano, que no sea corta.
 - Cuando venza el token: generá uno nuevo y en el panel tocá "Cargar un token nuevo". Los demás dispositivos lo toman solos.
+
+## Créditos
+
+- Las digitaciones de guitarra y ukelele de la herramienta de acordes (`acordes-db.js`) salen de [chords-db](https://github.com/tombatossals/chords-db), con licencia MIT (la licencia va incluida al principio del archivo). La app las valida contra las notas de cada acorde y suma las formas de cejilla clásicas (forma de Mi y de La); cuando falta alguna (por ejemplo, ciertas inversiones), la calcula y le asigna los dedos.
