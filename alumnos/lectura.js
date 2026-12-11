@@ -263,6 +263,7 @@ function actualYSiguiente() {
 
 function mostrar() {
     const [actual, siguiente] = actualYSiguiente();
+    $("btn-ant").disabled = indice === 0;
     $("partitura").replaceChildren(dibujar(actual, siguiente));
     const f = FIGURAS[actual.figura];
     $("figura").textContent = `${f.nombre} · ${f.texto}`;
@@ -511,6 +512,18 @@ function iniciar() {
     });
 
     $("btn-play").addEventListener("click", () => (sonando ? parar() : empezar()));
+    $("btn-ant").addEventListener("click", () => {
+        if (indice === 0) return;
+        if (sonando) parar();
+        indice--;
+        mostrar();
+        if (cfg.nota) {
+            iniciarAudio();
+            ctx.resume();
+            sonar(cola[indice], ctx.currentTime + 0.02, 1.2);
+        }
+    });
+
     $("btn-sig").addEventListener("click", () => {
         if (sonando) parar();
         indice++;
@@ -526,6 +539,11 @@ function iniciar() {
         if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) {
             e.preventDefault();
             sonando ? parar() : empezar();
+        }
+        // Flechas: nota anterior / siguiente.
+        if (["ArrowLeft", "ArrowRight"].includes(e.key) && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            $(e.key === "ArrowLeft" ? "btn-ant" : "btn-sig").click();
         }
     });
 

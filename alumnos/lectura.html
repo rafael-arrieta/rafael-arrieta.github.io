@@ -11,10 +11,10 @@
             href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&family=Noto+Music&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="../styles.css?v=202612110041" />
-        <link rel="stylesheet" href="portal.css?v=202612110041" />
-        <link rel="stylesheet" href="acordes.css?v=202612110041" />
-        <link rel="stylesheet" href="lectura.css?v=202612110041" />
+        <link rel="stylesheet" href="../styles.css?v=202612110059" />
+        <link rel="stylesheet" href="portal.css?v=202612110059" />
+        <link rel="stylesheet" href="acordes.css?v=202612110059" />
+        <link rel="stylesheet" href="lectura.css?v=202612110059" />
         <script>
             // Solo para alumnos con sesión iniciada.
             if (!sessionStorage.getItem("portal-alumno")) location.replace("index.html?volver=lectura.html");
@@ -65,9 +65,10 @@
 
                     <div class="rnd-controls">
                         <button class="btn" id="btn-play">▶ Empezar</button>
-                        <button class="btn btn--ghost" id="btn-sig">Siguiente nota</button>
+                        <button class="btn btn--ghost" id="btn-ant" title="Nota anterior (←)">← Anterior</button>
+                        <button class="btn btn--ghost" id="btn-sig" title="Siguiente nota (→)">Siguiente nota →</button>
                     </div>
-                    <p class="lec-ayuda">Antes de arrancar suenan 4 clicks de cuenta. Barra espaciadora: empezar / parar.</p>
+                    <p class="lec-ayuda">Antes de arrancar suenan 4 clicks de cuenta. Barra espaciadora: empezar / parar. Flechas ← →: nota anterior / siguiente.</p>
                 </section>
 
                 <!-- Opciones -->
@@ -163,8 +164,8 @@
             </div>
         </main>
 
-        <script src="menu.js?v=202612110041"></script>
-        <script src="escalas.js?v=202612110041"></script>
-        <script src="lectura.js?v=202612110041"></script>
+        <script src="menu.js?v=202612110059"></script>
+        <script src="escalas.js?v=202612110059"></script>
+        <script src="lectura.js?v=202612110059"></script>
     </body>
 </html>
