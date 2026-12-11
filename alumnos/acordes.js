@@ -356,53 +356,116 @@ function generarDigitaciones(ac, inst) {
 // Bajo en la octava 3 y el resto en posición cerrada hacia arriba.
 // Mano izquierda: el bajo. Mano derecha: el acorde en posición cerrada.
 // ac.invMD = inversión que practica la mano derecha (cuando el bajo queda en la fundamental).
+// Digitación de la mano derecha según los intervalos (posición cerrada, de abajo hacia arriba).
+// El dedo que se "saltea" va donde está el intervalo más grande.
+function dedosDerecha(notas) {
+    const iv = notas.slice(1).map((m, k) => m - notas[k]);
+    if (notas.length === 1) return [1];
+    if (notas.length === 2) return [1, iv[0] <= 4 ? 3 : 5];
+    if (notas.length === 3) {
+        if (iv[1] <= 2) return [1, 4, 5];
+        if (iv[0] <= 2) return [1, 2, 5];
+        return iv[1] > iv[0] ? [1, 2, 5] : [1, 3, 5];
+    }
+    if (notas.length === 4) return iv[1] > iv[2] ? [1, 2, 4, 5] : [1, 2, 3, 5];
+    return [1, 2, 3, 4, 5].slice(0, notas.length);
+}
+
+// Lo mismo para la izquierda (el 5 abajo, el 1 arriba).
+function dedosIzquierda(notas) {
+    const iv = notas.slice(1).map((m, k) => m - notas[k]);
+    if (notas.length === 1) return [5];
+    if (notas.length === 2) return [5, iv[0] <= 4 ? 3 : 1];
+    if (notas.length === 3) {
+        if (iv[0] <= 2) return [5, 4, 1];
+        if (iv[1] <= 2) return [5, 2, 1];
+        return iv[0] >= 5 ? [5, 2, 1] : [5, 3, 1]; // 5-3-1, y 5-2-1 cuando abajo hay una 4ª (2ª inversión)
+    }
+    if (notas.length === 4) return iv[1] > iv[0] ? [5, 4, 2, 1] : [5, 3, 2, 1];
+    return [5, 4, 3, 2, 1].slice(-notas.length);
+}
+
+// Apila notas hacia arriba desde `desde` (MIDI), en el orden de las funciones dadas.
+function apilar(tonos, desde) {
+    const notas = [];
+    for (const t of tonos) {
+        let m = notas.length ? notas[notas.length - 1] + 1 : desde;
+        while (m % 12 !== t.nota.pc) m++;
+        notas.push(m);
+    }
+    return notas;
+}
+
+// Voicings de jazz sin fundamental (la toca la izquierda), para acordes con 9ª, 11ª o 13ª.
+// Tipo A empieza en la 3ª; tipo B, en la 7ª.
+const VOICINGS_JAZZ = {
+    9: { A: ["3", "5", "7", "9"], B: ["7", "9", "3", "5"] },
+    maj9: { A: ["3", "5", "7", "9"], B: ["7", "9", "3", "5"] },
+    m9: { A: ["3", "5", "7", "9"], B: ["7", "9", "3", "5"] },
+    11: { A: ["11", "5", "7", "9"], B: ["7", "9", "11", "5"] },
+    m11: { A: ["3", "11", "7", "9"], B: ["7", "9", "3", "11"] },
+    13: { A: ["3", "13", "7", "9"], B: ["7", "9", "3", "13"] },
+    maj13: { A: ["3", "13", "7", "9"], B: ["7", "9", "3", "13"] },
+    m13: { A: ["3", "13", "7", "9"], B: ["7", "9", "3", "13"] },
+};
+
 function voicingPiano(ac) {
     const orden = [...ac.tonos].sort((a, b) => a.s - b.s);
+    const funcion = (f) => ac.tonos.find((t) => t.f === f);
+    const extendido = ac.tonos.length >= 5;
+    let etiqueta = null;
 
-    // Izquierda
+    // ----- Derecha -----
+    let der;
+    const jazz = cfg.pianoExt !== "cerrado" && VOICINGS_JAZZ[ac.tipo];
+    if (jazz && extendido) {
+        const tipoV = cfg.pianoExt === "B" ? "B" : "A";
+        const tonos = jazz[tipoV].map(funcion).filter(Boolean);
+        // Alrededor del Do central: la nota de abajo entre Sol3 y Fa#4.
+        der = apilar(tonos, 55);
+        etiqueta = `Voicing tipo ${tipoV} (sin fundamental)`;
+    } else {
+        // En acordes de 5 o más notas, sin la fundamental (ya la toca la izquierda) y, si hace falta, sin la 5ª.
+        let usar = orden;
+        if (usar.length >= 5) {
+            usar = usar.filter((t) => t.f !== "1");
+            if (usar.length > 4) usar = usar.filter((t) => !(t.f === "5" && t.opcional));
+        }
+        let inicio = 0;
+        if (ac.invMD) {
+            const k = usar.indexOf(ac.basicas[ac.invMD]);
+            if (k >= 0) inicio = k;
+        }
+        // Desde la nota de abajo, el resto ordenado por cercanía: todo dentro de una octava.
+        const base = usar[inicio].nota.pc;
+        const rot = [usar[inicio], ...usar.filter((_, k) => k !== inicio).sort((x, y) => ((x.nota.pc - base + 12) % 12) - ((y.nota.pc - base + 12) % 12))];
+        der = apilar(rot, 60); // empieza entre C4 y B4
+    }
+
+    // ----- Izquierda -----
     const b = 36 + ac.bajo.nota.pc; // C2..B2
     let izq = [b];
-    let dedosIzq = [5];
-    if (cfg.pianoIzq === "octava") {
-        izq = [b, b + 12];
-        dedosIzq = [5, 1];
-    } else if (cfg.pianoIzq === "quinta") {
-        const quinta = ac.tonos.find((t) => t.f === "5");
-        if (ac.bajo.f === "1" && quinta) {
-            izq = [b, b + (quinta.s % 12)];
+    if (cfg.pianoIzq === "octava") izq = [b, b + 12];
+    else if (cfg.pianoIzq === "quinta") {
+        const quinta = funcion("5");
+        izq = ac.bajo.f === "1" && quinta ? [b, b + (quinta.s % 12)] : [b, b + 12];
+    } else if (cfg.pianoIzq === "acorde") {
+        if (extendido || jazz) {
+            // Acordes grandes: fundamental y 7ª (o 3ª), como en el jazz.
+            const septima = funcion("7") || funcion("3");
+            izq = septima && ac.bajo.f === "1" ? [b, b + (septima.s % 12)] : [b, b + 12];
         } else {
-            izq = [b, b + 12];
+            // El acorde en posición cerrada desde el bajo (la fundamental, o la nota del bajo si lleva barra).
+            const pb = ac.bajo.nota.pc;
+            const resto = orden.filter((t) => t !== ac.bajo).sort((x, y) => ((x.nota.pc - pb + 12) % 12) - ((y.nota.pc - pb + 12) % 12));
+            izq = apilar([ac.bajo, ...resto], 41); // el bajo entre F2 y E3
         }
-        dedosIzq = [5, 1];
     }
+    // Que la derecha no choque con la izquierda.
+    const techo = Math.max(...izq);
+    if (der[0] <= techo) der = der.map((m) => m + 12);
 
-    // Derecha: en acordes de 5 o más notas, sin la fundamental (ya la toca la izquierda) y, si hace falta, sin la 5ª.
-    let der = orden;
-    if (der.length >= 5) {
-        der = der.filter((t) => t.f !== "1");
-        if (der.length > 4) der = der.filter((t) => !(t.f === "5" && t.opcional));
-    }
-    let inicio = 0;
-    if (ac.invMD) {
-        const objetivo = ac.basicas[ac.invMD];
-        const k = der.indexOf(objetivo);
-        if (k >= 0) inicio = k;
-    }
-    // Desde la nota de abajo, el resto ordenado por cercanía: todo dentro de una octava.
-    const base = der[inicio].nota.pc;
-    const rot = [der[inicio], ...der.filter((_, k) => k !== inicio).sort((x, y) => ((x.nota.pc - base + 12) % 12) - ((y.nota.pc - base + 12) % 12))];
-    const notasDer = [60 + rot[0].nota.pc]; // empieza entre C4 y B4: no se cruza con la izquierda
-    for (const t of rot.slice(1)) {
-        let m = notasDer[notasDer.length - 1] + 1;
-        while (m % 12 !== t.nota.pc) m++;
-        notasDer.push(m);
-    }
-
-    const n = notasDer.length;
-    const dedosDer =
-        n === 3 ? (ac.invMD === 1 ? [1, 2, 5] : [1, 3, 5]) : n === 4 ? [1, 2, 3, 5] : n === 2 ? [1, 5] : [1, 2, 3, 4, 5].slice(0, n);
-
-    return { izq, dedosIzq, der: notasDer, dedosDer };
+    return { izq, dedosIzq: dedosIzquierda(izq), der, dedosDer: dedosDerecha(der), etiqueta };
 }
 
 // ---------- Estado y opciones ----------
@@ -417,6 +480,7 @@ const POR_DEFECTO = {
     tiempos: 4,
     pianoInv: "derecha",
     pianoIzq: "nota",
+    pianoExt: "cerrado",
     pianoManos: "juntas",
     etiquetas: "dedos",
     cifrado: "americano",
@@ -650,8 +714,10 @@ function mostrar() {
         const g = esc.grados[ac.grado];
         $("grado").textContent = `Grado ${menor ? g.toLowerCase() : g}`;
     }
-    $("inversion").textContent =
-        ac.invMD > 0
+    const voz = cfg.instrumento === "piano" ? voicingPiano(ac) : null;
+    $("inversion").textContent = voz && voz.etiqueta
+        ? voz.etiqueta
+        : ac.invMD > 0
             ? `${NOMBRES_INV[ac.invMD]} en la mano derecha`
             : NOMBRES_INV[ac.inv] + (ac.inv ? ` · bajo en ${etiquetaIntervalo(ac.bajo)}` : "");
 
@@ -950,6 +1016,12 @@ function iniciar() {
     verPiano();
     $("piano-inv").value = cfg.pianoInv;
     $("piano-izq").value = cfg.pianoIzq;
+    $("piano-ext").value = cfg.pianoExt;
+    $("piano-ext").addEventListener("change", (e) => {
+        cfg.pianoExt = e.target.value;
+        guardar();
+        mostrar();
+    });
     $("piano-inv").addEventListener("change", (e) => {
         cfg.pianoInv = e.target.value;
         guardar();
