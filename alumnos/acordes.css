@@ -389,3 +389,39 @@
         flex: 1 1 40%;
     }
 }
+
+/* ---------- Piano: una mano por teclado ---------- */
+.manos {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    max-width: 440px;
+}
+
+.mano {
+    margin: 0;
+}
+
+.mano figcaption {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+}
+
+.mano .diag--piano {
+    max-width: none;
+}
+
+.diag .dedo-num {
+    fill: #fff;
+    font: 700 13px var(--sans);
+}
+
+.diag .do-ref {
+    fill: rgba(31, 27, 22, 0.35);
+    font: 600 9px var(--sans);
+}
+

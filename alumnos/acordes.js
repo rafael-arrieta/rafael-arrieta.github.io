@@ -113,7 +113,7 @@ function construir(raiz, tipo, inv) {
     }
     const basicas = tonos.filter((t) => BASICAS.includes(t.f));
     const bajo = basicas[Math.min(inv, basicas.length - 1)];
-    return { raiz, tipo, inv, tonos, bajo, maxInv: basicas.length - 1 };
+    return { raiz, tipo, inv, invMD: 0, tonos, basicas, bajo, maxInv: basicas.length - 1 };
 }
 
 function simbolo(ac, cifrado) {
@@ -206,17 +206,55 @@ function buscarDigitaciones(ac, inst) {
 
 // ---------- Piano ----------
 // Bajo en la octava 3 y el resto en posición cerrada hacia arriba.
+// Mano izquierda: el bajo. Mano derecha: el acorde en posición cerrada.
+// ac.invMD = inversión que practica la mano derecha (cuando el bajo queda en la fundamental).
 function voicingPiano(ac) {
     const orden = [...ac.tonos].sort((a, b) => a.s - b.s);
-    const i = orden.indexOf(ac.bajo);
-    const resto = [...orden.slice(i + 1), ...orden.slice(0, i)];
-    const notas = [48 + ac.bajo.nota.pc];
-    for (const t of resto) {
-        let m = notas[notas.length - 1] + 1;
-        while (m % 12 !== t.nota.pc) m++;
-        notas.push(m);
+
+    // Izquierda
+    const b = 36 + ac.bajo.nota.pc; // C2..B2
+    let izq = [b];
+    let dedosIzq = [5];
+    if (cfg.pianoIzq === "octava") {
+        izq = [b, b + 12];
+        dedosIzq = [5, 1];
+    } else if (cfg.pianoIzq === "quinta") {
+        const quinta = ac.tonos.find((t) => t.f === "5");
+        if (ac.bajo.f === "1" && quinta) {
+            izq = [b, b + (quinta.s % 12)];
+        } else {
+            izq = [b, b + 12];
+        }
+        dedosIzq = [5, 1];
     }
-    return notas;
+
+    // Derecha: en acordes de 5 o más notas, sin la fundamental (ya la toca la izquierda) y, si hace falta, sin la 5ª.
+    let der = orden;
+    if (der.length >= 5) {
+        der = der.filter((t) => t.f !== "1");
+        if (der.length > 4) der = der.filter((t) => !(t.f === "5" && t.opcional));
+    }
+    let inicio = 0;
+    if (ac.invMD) {
+        const objetivo = ac.basicas[ac.invMD];
+        const k = der.indexOf(objetivo);
+        if (k >= 0) inicio = k;
+    }
+    // Desde la nota de abajo, el resto ordenado por cercanía: todo dentro de una octava.
+    const base = der[inicio].nota.pc;
+    const rot = [der[inicio], ...der.filter((_, k) => k !== inicio).sort((x, y) => ((x.nota.pc - base + 12) % 12) - ((y.nota.pc - base + 12) % 12))];
+    const notasDer = [60 + rot[0].nota.pc]; // empieza entre C4 y B4: no se cruza con la izquierda
+    for (const t of rot.slice(1)) {
+        let m = notasDer[notasDer.length - 1] + 1;
+        while (m % 12 !== t.nota.pc) m++;
+        notasDer.push(m);
+    }
+
+    const n = notasDer.length;
+    const dedosDer =
+        n === 3 ? (ac.invMD === 1 ? [1, 2, 5] : [1, 3, 5]) : n === 4 ? [1, 2, 3, 5] : n === 2 ? [1, 5] : [1, 2, 3, 4, 5].slice(0, n);
+
+    return { izq, dedosIzq, der: notasDer, dedosDer };
 }
 
 // ---------- Estado y opciones ----------
@@ -229,6 +267,8 @@ const POR_DEFECTO = {
     inversiones: 0,
     bpm: 80,
     tiempos: 4,
+    pianoInv: "derecha",
+    pianoIzq: "nota",
     cifrado: "americano",
     click: true,
     acorde: true,
@@ -291,7 +331,16 @@ function nuevoAcorde(evitar) {
         for (let k = inv; k >= 0; k--) {
             const ac = construir(c.raiz, c.tipo, k);
             ac.grado = c.grado;
-            if (cfg.instrumento === "piano") return ac;
+            if (cfg.instrumento === "piano") {
+                // Inversión en la mano derecha: el bajo queda en la fundamental y el cifrado sin barra.
+                if (cfg.pianoInv === "derecha" && k > 0) {
+                    const mano = construir(c.raiz, c.tipo, 0);
+                    mano.grado = c.grado;
+                    mano.invMD = k;
+                    return mano;
+                }
+                return ac;
+            }
             ac.digitaciones = buscarDigitaciones(ac, cfg.instrumento);
             if (ac.digitaciones.length) return ac;
         }
@@ -359,24 +408,26 @@ function diagramaCuerdas(ac, dig, inst) {
     return s;
 }
 
-function diagramaPiano(ac) {
-    const notas = voicingPiano(ac);
-    const desde = 48; // C3
-    const octavas = Math.max(3, Math.ceil((Math.max(...notas) - desde + 1) / 12));
+// Un teclado por mano, con la digitación sugerida en cada tecla.
+function teclado(ac, notas, dedos, titulo, clase) {
+    const desde = Math.floor(Math.min(...notas) / 12) * 12;
+    const octavas = Math.max(2, Math.ceil((Math.max(...notas) - desde + 1) / 12));
     const blancas = [0, 2, 4, 5, 7, 9, 11];
     const ancho = 24;
-    const alto = 120;
-    const total = octavas * 7;
-    const s = svg("svg", { viewBox: `0 0 ${total * ancho + 2} ${alto + 34}`, class: "diag diag--piano" });
+    const alto = 110;
+    const s = svg("svg", { viewBox: `0 0 ${octavas * 7 * ancho + 2} ${alto + 30}`, class: "diag diag--piano" });
     const pos = new Map();
+    const dedoDe = (m) => dedos[notas.indexOf(m)];
 
     for (let o = 0; o < octavas; o++) {
         blancas.forEach((pc, i) => {
             const midi = desde + o * 12 + pc;
             const x = 1 + (o * 7 + i) * ancho;
             const on = notas.includes(midi);
-            s.append(svg("rect", { x, y: 1, width: ancho, height: alto, rx: 3, class: `tecla-b ${on ? (midi === notas[0] ? "on on--bajo" : "on") : ""}` }));
-            pos.set(midi, { x: x + ancho / 2, negra: false });
+            s.append(svg("rect", { x, y: 1, width: ancho, height: alto, rx: 3, class: `tecla-b ${on ? clase : ""}` }));
+            if (on) s.append(svg("text", { x: x + ancho / 2, y: alto - 10, class: "dedo-num", "text-anchor": "middle" }, dedoDe(midi)));
+            if (pc === 0) s.append(svg("text", { x: x + ancho / 2, y: alto - 10, class: "do-ref", "text-anchor": "middle" }, on ? "" : `C${midi / 12 - 1}`));
+            pos.set(midi, x + ancho / 2);
         });
     }
     for (let o = 0; o < octavas; o++) {
@@ -385,17 +436,34 @@ function diagramaPiano(ac) {
             const midi = desde + o * 12 + pc;
             const x = 1 + (o * 7 + izq + 1) * ancho - 8;
             const on = notas.includes(midi);
-            s.append(svg("rect", { x, y: 1, width: 16, height: alto * 0.62, rx: 2, class: `tecla-n ${on ? (midi === notas[0] ? "on on--bajo" : "on") : ""}` }));
-            pos.set(midi, { x: x + 8, negra: true });
+            s.append(svg("rect", { x, y: 1, width: 16, height: alto * 0.6, rx: 2, class: `tecla-n ${on ? clase : ""}` }));
+            if (on) s.append(svg("text", { x: x + 8, y: alto * 0.6 - 8, class: "dedo-num dedo-num--negra", "text-anchor": "middle" }, dedoDe(midi)));
+            pos.set(midi, x + 8);
         });
     }
     for (const m of notas) {
-        const p = pos.get(m);
-        if (!p) continue;
         const t = funcionDe(ac, m % 12);
-        s.append(svg("text", { x: p.x, y: alto + 24, class: "diag-nota", "text-anchor": "middle" }, nombreNota(t.nota, cfg.cifrado)));
+        s.append(svg("text", { x: pos.get(m), y: alto + 22, class: "diag-nota", "text-anchor": "middle" }, nombreNota(t.nota, cfg.cifrado)));
     }
-    return s;
+
+    const fig = document.createElement("figure");
+    fig.className = "mano";
+    const cap = document.createElement("figcaption");
+    cap.textContent = titulo;
+    fig.append(cap, s);
+    return fig;
+}
+
+function diagramaPiano(ac) {
+    const v = voicingPiano(ac);
+    const cont = document.createElement("div");
+    cont.className = "manos";
+    // Como en la partitura: la derecha arriba, la izquierda abajo.
+    cont.append(
+        teclado(ac, v.der, v.dedosDer, "Mano derecha", "on"),
+        teclado(ac, v.izq, v.dedosIzq, "Mano izquierda", "on on--bajo")
+    );
+    return cont;
 }
 
 // ---------- Pantalla ----------
@@ -422,7 +490,10 @@ function mostrar() {
         const g = esc.grados[ac.grado];
         $("grado").textContent = `Grado ${menor ? g.toLowerCase() : g}`;
     }
-    $("inversion").textContent = NOMBRES_INV[ac.inv] + (ac.inv ? ` · bajo en ${etiquetaIntervalo(ac.bajo) === "R" ? "la fundamental" : etiquetaIntervalo(ac.bajo)}` : "");
+    $("inversion").textContent =
+        ac.invMD > 0
+            ? `${NOMBRES_INV[ac.invMD]} en la mano derecha`
+            : NOMBRES_INV[ac.inv] + (ac.inv ? ` · bajo en ${etiquetaIntervalo(ac.bajo)}` : "");
 
     const orden = [...ac.tonos].sort((a, b) => a.s - b.s);
     $("notas").replaceChildren(
@@ -491,7 +562,10 @@ function midiAHz(m) {
 }
 
 function notasParaSonar(ac) {
-    if (cfg.instrumento === "piano") return voicingPiano(ac);
+    if (cfg.instrumento === "piano") {
+        const v = voicingPiano(ac);
+        return [...v.izq, ...v.der];
+    }
     const afin = INSTRUMENTOS[cfg.instrumento].afinacion;
     const dig = ac.digitaciones[digIndex % ac.digitaciones.length];
     return dig.trastes.map((f, i) => (f >= 0 ? afin[i] + f : null)).filter((m) => m !== null);
@@ -662,7 +736,23 @@ function iniciar() {
         location.href = "index.html";
     });
 
+    const verPiano = () => ($("opciones-piano").hidden = cfg.instrumento !== "piano");
+    verPiano();
+    $("piano-inv").value = cfg.pianoInv;
+    $("piano-izq").value = cfg.pianoIzq;
+    $("piano-inv").addEventListener("change", (e) => {
+        cfg.pianoInv = e.target.value;
+        guardar();
+        reiniciar();
+    });
+    $("piano-izq").addEventListener("change", (e) => {
+        cfg.pianoIzq = e.target.value;
+        guardar();
+        mostrar();
+    });
+
     segmentado("instrumento", "instrumento", () => {
+        verPiano();
         llenarInversiones();
         reiniciar();
     });
