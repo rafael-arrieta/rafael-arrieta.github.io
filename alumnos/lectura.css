@@ -1,0 +1,121 @@
+/* Lectura de partitura (usa también acordes.css para el layout y los controles) */
+
+.partitura {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.6rem;
+}
+
+.pentagrama {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+}
+
+.pentagrama .linea {
+    stroke: var(--ink);
+    stroke-width: 1.2;
+}
+
+.pentagrama .linea--barra {
+    stroke-width: 1.6;
+}
+
+.pentagrama .llave {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.pentagrama .clave {
+    font-family: "Noto Music", serif;
+    font-size: 48px;
+    fill: var(--ink);
+}
+
+.pentagrama .octava-8 {
+    font: 700 11px var(--sans);
+    fill: var(--ink);
+}
+
+.pentagrama .cabeza {
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 1;
+}
+
+.pentagrama .cabeza--hueca {
+    fill: var(--paper);
+    stroke-width: 2.2;
+}
+
+.pentagrama .cabeza--redonda {
+    stroke-width: 2.6;
+}
+
+.pentagrama .plica {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+}
+
+.pentagrama .corchete {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+}
+
+.pentagrama .alteracion {
+    font-family: "Noto Music", serif;
+    font-size: 34px;
+    fill: var(--ink);
+}
+
+/* La que se toca: color fuerte. La siguiente: gris. */
+.pentagrama .nota--actual .cabeza,
+.pentagrama .nota--actual .plica,
+.pentagrama .nota--actual .corchete {
+    stroke: var(--accent);
+}
+
+.pentagrama .nota--actual .cabeza:not(.cabeza--hueca) {
+    fill: var(--accent);
+}
+
+.pentagrama .nota--actual .alteracion {
+    fill: var(--accent);
+}
+
+.pentagrama .nota--siguiente {
+    opacity: 0.3;
+}
+
+.lec-nombre {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    font-weight: 600;
+    min-height: 2.4rem;
+    margin: 0.2rem 0 0;
+    color: var(--accent);
+}
+
+.lec-ayuda {
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+}
+
+.toggles--col {
+    display: flex;
+    gap: 1rem;
+    padding-top: 0.6rem;
+}
+
+.toggles--col .check {
+    font-weight: 500;
+}
+
+#rango button {
+    font-size: 0.82rem;
+}

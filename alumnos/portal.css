@@ -691,3 +691,28 @@
         font-size: 0.85rem;
     }
 }
+
+/* En celular el menú del portal pasa a una segunda fila, a todo el ancho. */
+@media (max-width: 560px) {
+    .portal .header__inner {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 0.7rem 0;
+        row-gap: 0.6rem;
+    }
+
+    .portal .portal-actions {
+        display: contents;
+    }
+
+    .portal .portal-nav {
+        order: 3;
+        flex-basis: 100%;
+        margin: 0;
+    }
+
+    .portal .portal-nav a {
+        flex: 1;
+        text-align: center;
+    }
+}

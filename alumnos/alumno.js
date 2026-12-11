@@ -3,7 +3,7 @@ const acciones = document.getElementById("acciones");
 const SESION = "portal-alumno";
 
 // Si vino desde una herramienta (ej: acordes.html), vuelve ahí después de entrar.
-const DESTINOS = ["acordes.html"];
+const DESTINOS = ["acordes.html", "lectura.html"];
 const volver = new URLSearchParams(location.search).get("volver");
 function irAlDestino() {
     if (DESTINOS.includes(volver)) {
