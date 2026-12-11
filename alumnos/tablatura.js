@@ -11,6 +11,38 @@ const INSTRUMENTOS = {
     bajo: { cuerdas: [43, 38, 33, 28], maxPos: 9 },
     ukelele: { cuerdas: [69, 64, 60, 67], maxPos: 7 },
 };
+// Bajo de 4, 5 (Si grave) o 6 cuerdas (Si grave y Do agudo).
+const BAJOS = { 4: [43, 38, 33, 28], 5: [43, 38, 33, 28, 23], 6: [48, 43, 38, 33, 28, 23] };
+const inst = () => (cfg.instrumento === "bajo" ? { cuerdas: BAJOS[cfg.cuerdasBajo] || BAJOS[4] } : INSTRUMENTOS[cfg.instrumento]);
+
+// ---------- Mano que pulsa: i (índice), m (medio), a (anular), c (meñique). Sin pulgar. ----------
+const PULSA = ["i", "m", "a", "c"];
+let alterno = "m"; // para alternar i-m en las melodías
+
+// Dedo natural de cada cuerda cuando suenan varias juntas (posición del 0 = i).
+function dedoFijo(cuerda) {
+    if (cfg.instrumento === "guitarra") return [2, 1, 0, 0, 0, 0][cuerda]; // 1ª a, 2ª m, el resto i
+    if (cfg.instrumento === "ukelele") return [2, 1, 0, 0][cuerda]; // A a, E m, C y G i
+    return 0; // bajo: desde i
+}
+
+function asignarPulsacion(ev) {
+    const notas = [...ev.notas].sort((a, b) => b.cuerda - a.cuerda); // de la más grave a la más aguda
+    if (notas.length === 1) {
+        alterno = alterno === "i" ? "m" : "i"; // melodía: i y m alternados
+        notas[0].mano = alterno;
+        return ev;
+    }
+    // Varias notas juntas: cada una con su dedo, sin repetir, de grave a agudo.
+    let previo = -1;
+    for (const n of notas) {
+        previo = Math.min(PULSA.length - 1, Math.max(dedoFijo(n.cuerda), previo + 1));
+        n.mano = PULSA[previo];
+    }
+    return ev;
+}
+
+const generar = () => asignarPulsacion(nuevoEvento());
 
 const FIGURAS = {
     corchea: { nombre: "Corchea", tiempos: 0.5, texto: "½ tiempo" },
@@ -24,6 +56,7 @@ const POR_DEFECTO = {
     instrumento: "guitarra",
     cantidad: "1",
     figuras: ["negra", "blanca"],
+    cuerdasBajo: "4",
     desde: 0,
     hasta: 4,
     tonica: 0,
@@ -53,7 +86,7 @@ function rangoPos() {
 // Notas posibles de una cuerda con la mano en `p`: un dedo por traste, dentro del rango
 // y de la escala. Al aire solo si el rango arranca en 0 y la mano está en 1ª posición.
 function opcionesCuerda(p, cuerda, pcs) {
-    const abierta = INSTRUMENTOS[cfg.instrumento].cuerdas[cuerda];
+    const abierta = inst().cuerdas[cuerda];
     const sirve = (traste) => traste >= cfg.desde && traste <= cfg.hasta && (!pcs || pcs.has((abierta + traste) % 12));
     const ops = [];
     if (p === 1 && sirve(0)) ops.push({ traste: 0, dedo: 0 });
@@ -72,7 +105,7 @@ function moverMano(forzar = false) {
 
 function nuevoEvento(cuantas = Number(cfg.cantidad)) {
     moverMano();
-    const nCuerdas = INSTRUMENTOS[cfg.instrumento].cuerdas.length;
+    const nCuerdas = inst().cuerdas.length;
     const cantidad = Math.min(cuantas, nCuerdas);
     const escala = escalaDeletreada(cfg.tonica, cfg.escala);
     const pcs = escala ? new Set(escala.map((n) => n.pc)) : null;
@@ -132,7 +165,7 @@ function nuevoEvento(cuantas = Number(cfg.cantidad)) {
     return ultimo;
 }
 
-const midiDe = (n) => INSTRUMENTOS[cfg.instrumento].cuerdas[n.cuerda] + n.traste;
+const midiDe = (n) => inst().cuerdas[n.cuerda] + n.traste;
 // Con escala, el nombre se escribe como en la escala (en Fa mayor, Sib y no La#).
 function nombreDe(n, sistema) {
     const pc = midiDe(n) % 12;
@@ -168,7 +201,7 @@ function medidas() {
 
 function dibujar(actual, siguiente) {
     medidas();
-    const nC = INSTRUMENTOS[cfg.instrumento].cuerdas.length;
+    const nC = inst().cuerdas.length;
     const yAbajo = Y_TAB + (nC - 1) * ESP;
     const filasDedos = Math.min(Number(cfg.cantidad), nC);
     const alto = yAbajo + 30 + filasDedos * 17 + 6;
@@ -224,7 +257,7 @@ function evento(ev, x, yAbajo, clase) {
     // Dedos abajo, en el mismo orden que las cuerdas
     [...ev.notas]
         .sort((a, b) => a.cuerda - b.cuerda)
-        .forEach((n, i) => g.append(svg("text", { x, y: yAbajo + 36 + i * 17, class: "tab-dedo" }, n.dedo)));
+        .forEach((n, i) => g.append(svg("text", { x, y: yAbajo + 36 + i * 17, class: "tab-dedo" }, n.mano)));
     return g;
 }
 
@@ -233,7 +266,7 @@ let cola = [];
 let indice = 0;
 
 function actualYSiguiente() {
-    while (cola.length < indice + 2) cola.push(nuevoEvento());
+    while (cola.length < indice + 2) cola.push(generar());
     return [cola[indice], cola[indice + 1]];
 }
 
@@ -243,7 +276,7 @@ function mostrar() {
     const f = FIGURAS[actual.figura];
     $("figura").textContent = `${f.nombre} · ${f.texto}`;
     const alAire = actual.notas.every((n) => n.traste === 0);
-    $("posicion").textContent = alAire ? "Cuerdas al aire" : `Dedo 1 en el traste ${actual.pos}`;
+    $("posicion").textContent = alAire ? "Cuerdas al aire" : `Índice en el traste ${actual.pos}`;
     const esc = nombreEscala(cfg.tonica, cfg.escala, cfg.verNombre === "americano" ? "americano" : "latino");
     $("escala-chip").textContent = esc;
     $("escala-chip").hidden = !esc;
@@ -256,6 +289,7 @@ function reiniciar() {
     indice = 0;
     ultimo = null;
     pos = 1;
+    alterno = "m";
     mostrar();
 }
 
@@ -348,7 +382,7 @@ function programar() {
     while (proximoEvento < limite) {
         const t = proximoEvento;
         const i = programado;
-        while (cola.length < i + 2) cola.push(nuevoEvento());
+        while (cola.length < i + 2) cola.push(generar());
         const ev = cola[i];
         const dur = FIGURAS[ev.figura].tiempos * seg;
         if (cfg.nota) sonar(ev, t, dur);
@@ -433,7 +467,13 @@ function iniciar() {
         if (sonando) parar();
         reiniciar();
     };
-    segmentado("instrumento", "instrumento", alCambiar);
+    const verBajo = () => ($("opciones-bajo").hidden = cfg.instrumento !== "bajo");
+    verBajo();
+    segmentado("instrumento", "instrumento", () => {
+        verBajo();
+        alCambiar();
+    });
+    segmentado("cuerdas-bajo", "cuerdasBajo", alCambiar);
     segmentado("cantidad", "cantidad", alCambiar);
     llenarSelectEscala($("tonica"), $("escala"), cfg, () => {
         guardar();

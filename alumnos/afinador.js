@@ -10,12 +10,14 @@ const INSTRUMENTOS = {
     cromatico: null,
     guitarra: [40, 45, 50, 55, 59, 64],
     bajo: [28, 33, 38, 43],
+    bajo5: [23, 28, 33, 38, 43],
+    bajo6: [23, 28, 33, 38, 43, 48],
     ukelele: [67, 60, 64, 69],
 };
 
 // ---------- Detección de altura (YIN) ----------
 // Devuelve la frecuencia en Hz, o null si el sonido no tiene una altura clara.
-function detectarTono(buf, sr, fMin = 35, fMax = 1500) {
+function detectarTono(buf, sr, fMin = 28, fMax = 1500) {
     const maxTau = Math.min(Math.floor(sr / fMin), Math.floor(buf.length / 2));
     const minTau = Math.max(2, Math.floor(sr / fMax));
     const W = buf.length - maxTau;
@@ -63,6 +65,8 @@ function detectarTono(buf, sr, fMin = 35, fMax = 1500) {
 if (typeof module !== "undefined") module.exports = { detectarTono };
 
 // ---------- Pantalla ----------
+const cuerdasDe = () => INSTRUMENTOS[cfg.instrumento === "bajo" && cfg.cuerdasBajo !== "4" ? "bajo" + cfg.cuerdasBajo : cfg.instrumento];
+
 const $ = (id) => document.getElementById(id);
 let cfg;
 const guardar = () => localStorage.setItem("afinador-config", JSON.stringify(cfg));
@@ -124,7 +128,7 @@ function dibujarDial() {
 }
 
 function dibujarCuerdas() {
-    const cuerdas = INSTRUMENTOS[cfg.instrumento];
+    const cuerdas = cuerdasDe();
     $("cuerdas").hidden = !cuerdas;
     if (!cuerdas) return;
     $("cuerdas").replaceChildren(
@@ -160,7 +164,7 @@ function moverAguja(cents, apagada = false) {
 }
 
 function mostrarLectura(f) {
-    const cuerdas = INSTRUMENTOS[cfg.instrumento];
+    const cuerdas = cuerdasDe();
     const exacto = 69 + 12 * Math.log2(f / cfg.a4);
     let objetivo = Math.round(exacto);
     if (cuerdas) {
@@ -286,7 +290,7 @@ function segmentado(id, clave, alCambiar) {
 }
 
 function iniciar() {
-    cfg = { instrumento: "guitarra", a4: 440, cifrado: "latino", ...JSON.parse(localStorage.getItem("afinador-config") || "{}") };
+    cfg = { instrumento: "guitarra", cuerdasBajo: "4", a4: 440, cifrado: "latino", ...JSON.parse(localStorage.getItem("afinador-config") || "{}") };
 
     $("btn-salir").addEventListener("click", () => {
         apagar();
@@ -298,7 +302,14 @@ function iniciar() {
     dibujarCuerdas();
     sinSenal();
 
+    const verBajo = () => ($("opciones-bajo").hidden = cfg.instrumento !== "bajo");
+    verBajo();
+    segmentado("cuerdas-bajo", "cuerdasBajo", () => {
+        dibujarCuerdas();
+        ultimas = [];
+    });
     segmentado("instrumento", "instrumento", () => {
+        verBajo();
         dibujarCuerdas();
         ultimas = [];
     });

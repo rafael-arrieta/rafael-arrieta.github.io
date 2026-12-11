@@ -11,10 +11,10 @@
             href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="../styles.css?v=202612102350" />
-        <link rel="stylesheet" href="portal.css?v=202612102350" />
-        <link rel="stylesheet" href="acordes.css?v=202612102350" />
-        <link rel="stylesheet" href="afinador.css?v=202612102350" />
+        <link rel="stylesheet" href="../styles.css?v=202612110011" />
+        <link rel="stylesheet" href="portal.css?v=202612110011" />
+        <link rel="stylesheet" href="acordes.css?v=202612110011" />
+        <link rel="stylesheet" href="afinador.css?v=202612110011" />
         <script>
             // Solo para alumnos con sesión iniciada.
             if (!sessionStorage.getItem("portal-alumno")) location.replace("index.html?volver=afinador.html");
@@ -78,6 +78,15 @@
                         <p class="opt__nota">Con un instrumento elegido, el afinador busca la cuerda más cercana. Tocá una cuerda en la pantalla para escuchar su nota.</p>
                     </div>
 
+                    <div class="opt" id="opciones-bajo">
+                        <span class="opt__label">Cuerdas del bajo</span>
+                        <div class="seg" id="cuerdas-bajo">
+                            <button data-v="4">4</button>
+                            <button data-v="5">5 (Si grave)</button>
+                            <button data-v="6">6 (Si y Do)</button>
+                        </div>
+                    </div>
+
                     <div class="opt">
                         <span class="opt__label">Nombres</span>
                         <div class="seg" id="cifrado">
@@ -98,7 +107,7 @@
             </div>
         </main>
 
-        <script src="menu.js?v=202612102350"></script>
-        <script src="afinador.js?v=202612102350"></script>
+        <script src="menu.js?v=202612110011"></script>
+        <script src="afinador.js?v=202612110011"></script>
     </body>
 </html>
