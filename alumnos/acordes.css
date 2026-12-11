@@ -425,3 +425,15 @@
     font: 600 9px var(--sans);
 }
 
+
+.opt--row .opt--full {
+    grid-column: 1 / -1;
+}
+
+.mano.is-muted {
+    opacity: 0.3;
+}
+
+.mano.is-muted figcaption::after {
+    content: " · no toca";
+}

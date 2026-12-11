@@ -269,6 +269,7 @@ const POR_DEFECTO = {
     tiempos: 4,
     pianoInv: "derecha",
     pianoIzq: "nota",
+    pianoManos: "juntas",
     cifrado: "americano",
     click: true,
     acorde: true,
@@ -459,10 +460,11 @@ function diagramaPiano(ac) {
     const cont = document.createElement("div");
     cont.className = "manos";
     // Como en la partitura: la derecha arriba, la izquierda abajo.
-    cont.append(
-        teclado(ac, v.der, v.dedosDer, "Mano derecha", "on"),
-        teclado(ac, v.izq, v.dedosIzq, "Mano izquierda", "on on--bajo")
-    );
+    const der = teclado(ac, v.der, v.dedosDer, "Mano derecha", "on");
+    const izq = teclado(ac, v.izq, v.dedosIzq, "Mano izquierda", "on on--bajo");
+    der.classList.toggle("is-muted", cfg.pianoManos === "izq");
+    izq.classList.toggle("is-muted", cfg.pianoManos === "der");
+    cont.append(der, izq);
     return cont;
 }
 
@@ -561,9 +563,12 @@ function midiAHz(m) {
     return 440 * Math.pow(2, (m - 69) / 12);
 }
 
-function notasParaSonar(ac) {
+// mano: "izq", "der" o "ambas" (en guitarra y ukelele se ignora).
+function notasParaSonar(ac, mano = "ambas") {
     if (cfg.instrumento === "piano") {
         const v = voicingPiano(ac);
+        if (mano === "izq") return v.izq;
+        if (mano === "der") return v.der;
         return [...v.izq, ...v.der];
     }
     const afin = INSTRUMENTOS[cfg.instrumento].afinacion;
@@ -571,29 +576,60 @@ function notasParaSonar(ac) {
     return dig.trastes.map((f, i) => (f >= 0 ? afin[i] + f : null)).filter((m) => m !== null);
 }
 
-function tocarAcorde(ac, tiempo, duracion) {
+// Qué mano suena en cada tiempo del compás según el modo de práctica.
+function manosEnTiempo(enCompas) {
+    if (cfg.instrumento !== "piano") return enCompas === 0 ? "ambas" : null;
+    switch (cfg.pianoManos) {
+        case "der":
+            return enCompas === 0 ? "der" : null;
+        case "izq":
+            return enCompas === 0 ? "izq" : null;
+        case "bajo-acorde":
+            // Izquierda en el 1, derecha en el resto. Con un solo tiempo, juntas.
+            if (cfg.tiempos === 1) return "ambas";
+            return enCompas === 0 ? "izq" : "der";
+        default:
+            return enCompas === 0 ? "ambas" : null;
+    }
+}
+
+// Al tocar a mano ("Otro acorde", "Otra digitación"): respeta si practica una sola mano.
+function manoManual() {
+    return cfg.instrumento === "piano" && ["der", "izq"].includes(cfg.pianoManos) ? cfg.pianoManos : "ambas";
+}
+
+function tocarAcorde(ac, tiempo, duracion, mano = "ambas") {
     if (!ac) return;
-    const notas = notasParaSonar(ac);
+    const notas = notasParaSonar(ac, mano);
     const piano = cfg.instrumento === "piano";
-    const rasgueo = piano ? 0.004 : 0.025;
+    const rasgueo = piano ? 0.003 : 0.025;
     const dur = Math.min(duracion, piano ? 2.5 : 1.8);
     notas.forEach((m, i) => {
         const t = tiempo + i * rasgueo;
-        const o = ctx.createOscillator();
+        const grave = m < 60;
+        // Los graves llevan más armónicos y volumen: si no, en parlantes chicos no se escuchan.
+        const capas = piano ? [[1, "triangle", 1], [2, "sine", grave ? 0.6 : 0.25], [3, "sine", grave ? 0.3 : 0]] : [[1, "sawtooth", 1]];
         const g = ctx.createGain();
         const filtro = ctx.createBiquadFilter();
-        o.type = piano ? "triangle" : "sawtooth";
-        o.frequency.value = midiAHz(m);
         filtro.type = "lowpass";
-        filtro.frequency.setValueAtTime(piano ? 2200 : 3200, t);
-        filtro.frequency.exponentialRampToValueAtTime(piano ? 700 : 500, t + dur);
-        const vol = 0.16 / Math.sqrt(notas.length);
+        filtro.frequency.setValueAtTime(piano ? 2600 : 3200, t);
+        filtro.frequency.exponentialRampToValueAtTime(piano ? 800 : 500, t + dur);
+        const vol = (0.15 / Math.sqrt(notas.length)) * (piano && grave ? 1.5 : 1);
         g.gain.setValueAtTime(0.0001, t);
         g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(filtro).connect(g).connect(master);
-        o.start(t);
-        o.stop(t + dur + 0.05);
+        filtro.connect(g).connect(master);
+        for (const [mult, tipo, nivel] of capas) {
+            if (!nivel) continue;
+            const o = ctx.createOscillator();
+            const og = ctx.createGain();
+            o.type = tipo;
+            o.frequency.value = midiAHz(m) * mult;
+            og.gain.value = nivel;
+            o.connect(og).connect(filtro);
+            o.start(t);
+            o.stop(t + dur + 0.05);
+        }
     });
 }
 
@@ -619,9 +655,13 @@ function programar() {
             }, espera);
         }
         if (cfg.click) click(t, enCompas === 0);
-        if (cfg.acorde && enCompas === 0) {
-            // En el cambio suena el acorde que va a aparecer.
-            tocarAcorde(pulso === 0 ? actual : siguiente, t, seg * cfg.tiempos);
+        const mano = cfg.acorde ? manosEnTiempo(enCompas) : null;
+        if (mano) {
+            // En el cambio suena el acorde que va a aparecer; en los otros tiempos, el que está.
+            const ac = enCompas === 0 && pulso > 0 ? siguiente : actual;
+            const resto = enCompas === 0 ? cfg.tiempos : cfg.tiempos - enCompas;
+            const dur = cfg.pianoManos === "bajo-acorde" && cfg.instrumento === "piano" && cfg.tiempos > 1 ? seg * (enCompas === 0 ? cfg.tiempos : 1) : seg * resto;
+            tocarAcorde(ac, t, dur, mano);
         }
         setTimeout(() => sonando && marcarPulso(enCompas), Math.max(0, (t - ctx.currentTime) * 1000));
         pulso++;
@@ -745,6 +785,12 @@ function iniciar() {
         guardar();
         reiniciar();
     });
+    $("piano-manos").value = cfg.pianoManos;
+    $("piano-manos").addEventListener("change", (e) => {
+        cfg.pianoManos = e.target.value;
+        guardar();
+        mostrar();
+    });
     $("piano-izq").addEventListener("change", (e) => {
         cfg.pianoIzq = e.target.value;
         guardar();
@@ -836,7 +882,7 @@ function iniciar() {
         if (!sonando && cfg.acorde && actual) {
             iniciarAudio();
             ctx.resume();
-            tocarAcorde(actual, ctx.currentTime + 0.02, 2);
+            tocarAcorde(actual, ctx.currentTime + 0.02, 2, manoManual());
         }
     });
     $("btn-digitacion").addEventListener("click", () => {
@@ -845,7 +891,7 @@ function iniciar() {
         if (cfg.acorde && actual) {
             iniciarAudio();
             ctx.resume();
-            tocarAcorde(actual, ctx.currentTime + 0.02, 2);
+            tocarAcorde(actual, ctx.currentTime + 0.02, 2, manoManual());
         }
     });
 
