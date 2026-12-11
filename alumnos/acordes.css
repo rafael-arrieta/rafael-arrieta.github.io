@@ -459,3 +459,14 @@
     color: var(--ink-soft);
     text-align: center;
 }
+
+.diag-pie span {
+    display: block;
+}
+
+.diag-pie .diag-pos {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1.05em;
+    margin-bottom: 2px;
+}

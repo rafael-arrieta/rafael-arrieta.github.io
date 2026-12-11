@@ -751,11 +751,29 @@ function mostrar() {
         const pie = document.createElement("p");
         pie.className = "diag-pie";
         const cj = dig.cejillas && dig.cejillas[0];
-        pie.textContent = cj
-            ? `Cejilla en el traste ${romano(cj.traste)}${cj.dedo !== 1 ? ` con el dedo ${cj.dedo}` : ""}`
-            : cfg.etiquetas !== "intervalos"
-              ? "1 índice · 2 medio · 3 anular · 4 meñique"
-              : "";
+        // Posición: el traste donde cae el índice (si no se usa, se deduce de otro dedo).
+        let pos = 0;
+        dig.trastes.forEach((f, i) => {
+            const d = dig.dedos && dig.dedos[i];
+            if (f > 0 && d > 0) {
+                const p = Math.max(1, f - (d - 1));
+                if (d === 1 || !pos) pos = d === 1 ? f : Math.min(pos || p, p);
+            }
+        });
+        if (!pos) {
+            const pis = dig.trastes.filter((f) => f > 0);
+            if (pis.length) pos = Math.min(...pis);
+        }
+        const partes = [];
+        if (cj) partes.push(`Cejilla en el traste ${romano(cj.traste)}${cj.dedo !== 1 ? ` con el dedo ${cj.dedo}` : ""}`);
+        else if (pos) partes.push(`Posición ${romano(pos)}`);
+        if (cfg.etiquetas !== "intervalos") partes.push("1 índice · 2 medio · 3 anular · 4 meñique");
+        pie.replaceChildren(...partes.map((t, k) => {
+            const sp = document.createElement("span");
+            sp.textContent = t;
+            if (k === 0 && (cj || pos)) sp.className = "diag-pos";
+            return sp;
+        }));
         $("diagrama").replaceChildren(diagramaCuerdas(ac, dig, cfg.instrumento), pie);
     }
     $("btn-digitacion").hidden = cfg.instrumento === "piano" || ac.digitaciones.length < 2;
