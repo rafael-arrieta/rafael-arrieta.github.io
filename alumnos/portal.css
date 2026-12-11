@@ -560,8 +560,13 @@
         grid-template-columns: 1fr;
     }
 
-    .portal-actions .btn--ghost {
+    /* Panel del profe: solo el ícono del logo, así entran Publicar y Salir */
+    .portal:not(.con-menu) .logo span:last-child {
         display: none;
+    }
+
+    .portal:not(.con-menu) .portal-actions {
+        gap: 0.4rem;
     }
 }
 
@@ -681,45 +686,153 @@
     color: var(--paper);
 }
 
-@media (max-width: 560px) {
-    .logo span:last-child {
+
+/* Las descripciones solo se ven en el menú desplegable */
+.portal-nav a small,
+.portal-nav__salir,
+.menu-btn {
+    display: none;
+}
+
+/* ---------- Menú hamburguesa (pantallas angostas) ---------- */
+@media (max-width: 860px) {
+    .menu-btn {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 44px;
+        height: 44px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--paper-2);
+        cursor: pointer;
+    }
+
+    .menu-btn span {
+        display: block;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--ink);
+        transition: transform 0.25s, opacity 0.2s;
+    }
+
+    .menu-abierto .menu-btn span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-abierto .menu-btn span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .menu-abierto .menu-btn span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .con-menu .portal-actions #btn-salir {
         display: none;
     }
 
-    .portal-nav a {
-        padding: 0.4rem 0.7rem;
-        font-size: 0.85rem;
-    }
-}
-
-/* En celular el menú del portal pasa a una segunda fila, a todo el ancho. */
-@media (max-width: 560px) {
-    .portal .header__inner {
-        flex-wrap: wrap;
-        height: auto;
-        padding: 0.7rem 0;
-        row-gap: 0.6rem;
-    }
-
-    .portal .portal-actions {
-        display: contents;
-    }
-
+    /* El menú se despliega debajo del encabezado */
     .portal .portal-nav {
-        order: 3;
-        flex-basis: 100%;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
         margin: 0;
+        flex-direction: column;
+        gap: 0.2rem;
+        padding: 0.6rem 1rem 1rem;
+        border-radius: 0 0 20px 20px;
+        background: #fbf8f1;
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 24px 40px -24px rgba(31, 27, 22, 0.45);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
     }
 
-    .portal .portal-nav {
-        overflow-x: auto;
-        scrollbar-width: none;
+    .menu-abierto .portal .portal-nav,
+    .portal.menu-abierto .portal-nav {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
     }
 
     .portal .portal-nav a {
-        flex: 1 0 auto;
-        text-align: center;
-        padding: 0.4rem 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 14px;
+        font-size: 1.05rem;
+        color: var(--ink);
+    }
+
+    .portal .portal-nav a small {
+        display: block;
+        font-weight: 500;
         font-size: 0.8rem;
+        color: var(--ink-soft);
+    }
+
+    .portal .portal-nav a span {
+        font-weight: 700;
+    }
+
+    .portal .portal-nav a[aria-current="page"] {
+        color: var(--paper);
+    }
+
+    .portal .portal-nav a[aria-current="page"] small {
+        color: rgba(245, 239, 227, 0.75);
+    }
+
+    .portal-nav__salir {
+        display: block;
+        margin-top: 0.4rem;
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-top: 1px solid var(--line);
+        background: none;
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        color: var(--accent);
+        cursor: pointer;
+    }
+}
+
+/* ---------- Celular: menos aire para que la herramienta quede arriba ---------- */
+@media (max-width: 560px) {
+    .portal .header__inner {
+        height: 64px;
+    }
+
+    .portal-main {
+        padding: 1.4rem 0 3rem;
+    }
+
+    .dash-head {
+        margin-bottom: 1.2rem;
+    }
+
+    .dash-head .eyebrow {
+        margin-bottom: 0.3rem;
+    }
+
+    .dash-head h1 {
+        font-size: 2rem;
+    }
+
+    .dash-head__meta {
+        font-size: 0.92rem;
+        line-height: 1.45;
+    }
+
+    .portal .box {
+        padding: 1.1rem;
     }
 }

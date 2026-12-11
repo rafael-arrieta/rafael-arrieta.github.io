@@ -139,7 +139,8 @@ function dibujar(actual, siguiente) {
     medidas();
     const nC = INSTRUMENTOS[cfg.instrumento].cuerdas.length;
     const yAbajo = Y_TAB + (nC - 1) * ESP;
-    const alto = yAbajo + 30 + 3 * 17 + 10;
+    const filasDedos = Math.min(Number(cfg.cantidad), nC);
+    const alto = yAbajo + 30 + filasDedos * 17 + 6;
     const s = svg("svg", { viewBox: `0 0 ${ANCHO} ${alto}`, class: "pentagrama tab" });
 
     // Indicación de tempo arriba a la izquierda

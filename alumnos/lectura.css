@@ -119,3 +119,9 @@
 #rango button {
     font-size: 0.82rem;
 }
+
+/* Sin nombre de nota no ocupa lugar */
+.lec-nombre:empty {
+    min-height: 0;
+    margin: 0;
+}
