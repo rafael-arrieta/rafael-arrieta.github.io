@@ -470,3 +470,30 @@
     font-size: 1.05em;
     margin-bottom: 2px;
 }
+
+.rnd-controls .btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.rnd-controls .btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+    .rnd-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .rnd-controls .btn {
+        min-width: 0;
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+    }
+
+    #btn-play,
+    #btn-digitacion {
+        grid-column: 1 / -1;
+    }
+}

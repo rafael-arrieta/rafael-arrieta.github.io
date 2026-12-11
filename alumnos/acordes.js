@@ -494,6 +494,7 @@ let actual = null;
 let siguiente = null;
 let digitaciones = [];
 let digIndex = 0;
+const historial = []; // acordes anteriores, para volver atrás
 
 function guardar() {
     localStorage.setItem("acordes-config", JSON.stringify(cfg));
@@ -776,10 +777,15 @@ function mostrar() {
         }));
         $("diagrama").replaceChildren(diagramaCuerdas(ac, dig, cfg.instrumento), pie);
     }
+    $("btn-anterior").disabled = historial.length === 0;
     $("btn-digitacion").hidden = cfg.instrumento === "piano" || ac.digitaciones.length < 2;
 }
 
 function avanzar() {
+    if (actual) {
+        historial.push({ ac: actual, dig: digIndex });
+        if (historial.length > 50) historial.shift();
+    }
     actual = siguiente && siguiente.instrumento === cfg.instrumento ? siguiente : nuevoAcorde(actual);
     if (actual) actual.instrumento = cfg.instrumento;
     siguiente = nuevoAcorde(actual);
@@ -788,8 +794,19 @@ function avanzar() {
     mostrar();
 }
 
+function retroceder() {
+    const prev = historial.pop();
+    if (!prev) return;
+    siguiente = actual;
+    actual = prev.ac;
+    digIndex = prev.dig;
+    mostrar();
+}
+
 function reiniciar() {
     siguiente = null;
+    historial.length = 0;
+    actual = null;
     avanzar();
 }
 
@@ -1157,6 +1174,14 @@ function iniciar() {
             tocarAcorde(actual, ctx.currentTime + 0.02, 2, manoManual());
         }
     });
+    $("btn-anterior").addEventListener("click", () => {
+        retroceder();
+        if (!sonando && cfg.acorde && actual) {
+            iniciarAudio();
+            ctx.resume();
+            tocarAcorde(actual, ctx.currentTime + 0.02, 2, manoManual());
+        }
+    });
     $("btn-digitacion").addEventListener("click", () => {
         digIndex++;
         mostrar();
@@ -1172,6 +1197,11 @@ function iniciar() {
         if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) {
             e.preventDefault();
             sonando ? parar() : empezar();
+        }
+        // Flechas: acorde anterior / siguiente.
+        if (["ArrowLeft", "ArrowRight"].includes(e.key) && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            (e.key === "ArrowLeft" ? $("btn-anterior") : $("btn-nuevo")).click();
         }
     });
 
