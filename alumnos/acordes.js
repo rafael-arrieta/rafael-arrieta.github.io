@@ -571,6 +571,13 @@ function svg(tag, attrs = {}, texto) {
     return n;
 }
 
+function romano(n) {
+    const tabla = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+    let r = "";
+    for (const [v, l] of tabla) while (n >= v) (r += l), (n -= v);
+    return r;
+}
+
 function funcionDe(ac, pc) {
     return ac.tonos.find((t) => t.nota.pc === pc);
 }
@@ -583,9 +590,9 @@ function diagramaCuerdas(ac, dig, inst) {
     const trastes = 5;
     const sep = 34;
     const alto = 38;
-    const x0 = 40;
+    const x0 = 54; // lugar a la izquierda para los números romanos
     const y0 = 46;
-    const ancho = x0 * 2 + sep * (n - 1);
+    const ancho = x0 + 40 + sep * (n - 1);
     const s = svg("svg", { viewBox: `0 0 ${ancho} ${y0 + alto * trastes + 44}`, class: "diag" });
 
     // trastes y cuerdas
@@ -595,7 +602,12 @@ function diagramaCuerdas(ac, dig, inst) {
     for (let i = 0; i < n; i++) {
         s.append(svg("line", { x1: x0 + i * sep, x2: x0 + i * sep, y1: y0, y2: y0 + alto * trastes, class: "cuerda" }));
     }
-    if (inicio > 1) s.append(svg("text", { x: x0 - 14, y: y0 + alto / 2 + 5, class: "diag-fret", "text-anchor": "end" }, `${inicio}`));
+    // Número de traste en romanos al costado de cada traste; resaltados los que se pisan.
+    for (let f = 0; f < trastes; f++) {
+        const num = inicio + f;
+        const usado = pisadas.includes(num);
+        s.append(svg("text", { x: x0 - 16, y: y0 + (f + 0.5) * alto + 5, class: usado ? "diag-fret is-usado" : "diag-fret", "text-anchor": "end" }, romano(num)));
+    }
 
     // Cejilla: una barra debajo de los puntos, de la cuerda más grave a la más aguda que aprieta.
     for (const cj of dig.cejillas || []) {
@@ -740,7 +752,7 @@ function mostrar() {
         pie.className = "diag-pie";
         const cj = dig.cejillas && dig.cejillas[0];
         pie.textContent = cj
-            ? `Cejilla en el traste ${cj.traste}${cj.dedo !== 1 ? ` con el dedo ${cj.dedo}` : ""}`
+            ? `Cejilla en el traste ${romano(cj.traste)}${cj.dedo !== 1 ? ` con el dedo ${cj.dedo}` : ""}`
             : cfg.etiquetas !== "intervalos"
               ? "1 índice · 2 medio · 3 anular · 4 meñique"
               : "";

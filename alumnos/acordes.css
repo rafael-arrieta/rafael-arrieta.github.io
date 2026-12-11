@@ -128,7 +128,15 @@
 
 .diag .diag-fret {
     fill: var(--ink-soft);
-    font: 700 15px var(--sans);
+    opacity: 0.45;
+    font: 600 13px var(--serif);
+}
+
+.diag .diag-fret.is-usado {
+    fill: var(--ink);
+    opacity: 1;
+    font-weight: 700;
+    font-size: 15px;
 }
 
 .diag .diag-nota {
