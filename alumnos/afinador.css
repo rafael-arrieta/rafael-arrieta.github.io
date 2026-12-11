@@ -1,0 +1,196 @@
+/* Afinador (usa acordes.css para el layout y los controles) */
+
+.af-estado {
+    --estado: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.af-estado.is-ok {
+    --estado: #2f8a4e;
+}
+
+.af-estado.is-cerca {
+    --estado: #c98a1b;
+}
+
+.af-estado.is-lejos {
+    --estado: var(--accent);
+}
+
+.af-nota {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(4.5rem, 14vw, 6.5rem);
+    line-height: 1;
+    margin: 0.4rem 0 0;
+    color: var(--estado);
+    transition: color 0.2s;
+}
+
+.af-nota sub {
+    font-size: 0.32em;
+    font-weight: 600;
+    vertical-align: baseline;
+    margin-left: 0.1em;
+    color: var(--ink-soft);
+}
+
+.dial {
+    width: 100%;
+    max-width: 380px;
+    margin-top: 0.4rem;
+}
+
+.dial-tick {
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.dial-tick--0 {
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.dial-ok {
+    fill: none;
+    stroke: #2f8a4e;
+    stroke-opacity: 0.25;
+    stroke-width: 26;
+}
+
+.dial-txt {
+    font: 600 12px var(--sans);
+    fill: var(--ink-soft);
+    text-anchor: middle;
+}
+
+.dial-txt--grande {
+    font-size: 20px;
+}
+
+.aguja {
+    transform-origin: 160px 170px;
+    transform-box: view-box;
+    transition: transform 0.12s linear;
+}
+
+.aguja line {
+    stroke: var(--estado);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.aguja circle {
+    fill: var(--estado);
+}
+
+.aguja.is-off {
+    opacity: 0.25;
+}
+
+.af-cents {
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin: 0.2rem 0 0;
+    color: var(--estado);
+    min-height: 1.6rem;
+}
+
+.af-hz {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    min-height: 1.3rem;
+}
+
+.cuerdas {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1.2rem;
+}
+
+.cuerda {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 3.4rem;
+    padding: 0.5rem 0.6rem 0.4rem;
+    border-radius: 14px;
+    border: 1.5px solid var(--line, rgba(0, 0, 0, 0.12));
+    background: var(--paper);
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.cuerda span {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.1;
+}
+
+.cuerda small {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+}
+
+.cuerda:hover {
+    border-color: var(--ink-soft);
+}
+
+.cuerda.is-on {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.cuerda.is-ok {
+    background: #2f8a4e;
+    border-color: #2f8a4e;
+    color: #fff;
+}
+
+.cuerda.is-ok small {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.opt__nota {
+    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+}
+
+.seg--4 button {
+    font-size: 0.85rem;
+}
+
+.lec-ayuda {
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    .cuerdas {
+        gap: 0.35rem;
+        flex-wrap: nowrap;
+    }
+
+    .cuerda {
+        min-width: 0;
+        flex: 1;
+        max-width: 3.4rem;
+        padding: 0.45rem 0.2rem 0.35rem;
+    }
+
+    .cuerda span {
+        font-size: 1.05rem;
+    }
+}

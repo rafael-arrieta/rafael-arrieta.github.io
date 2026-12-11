@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <title>Afinador · Portal de alumnos</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="stylesheet" href="portal.css" />
+        <link rel="stylesheet" href="acordes.css" />
+        <link rel="stylesheet" href="afinador.css" />
+        <script>
+            // Solo para alumnos con sesión iniciada.
+            if (!sessionStorage.getItem("portal-alumno")) location.replace("index.html?volver=afinador.html");
+        </script>
+    </head>
+    <body class="portal">
+        <header class="header is-scrolled">
+            <div class="container header__inner">
+                <a href="../index.html" class="logo">
+                    <span class="logo__mark" aria-hidden="true">♪</span>
+                    <span>Rafael Arrieta</span>
+                </a>
+                <div class="portal-actions">
+                    <nav class="portal-nav" aria-label="Portal">
+                        <a href="index.html">Mi panel</a>
+                        <a href="acordes.html">Acordes</a>
+                        <a href="lectura.html">Lectura</a>
+                        <a href="afinador.html" aria-current="page">Afinador</a>
+                    </nav>
+                    <button class="btn btn--small" id="btn-salir">Salir</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container portal-main">
+            <div class="dash-head">
+                <p class="eyebrow">Herramientas</p>
+                <h1>Afinador</h1>
+                <p class="dash-head__meta">Activá el micrófono y tocá una cuerda por vez, dejándola sonar.</p>
+            </div>
+
+            <div class="rnd">
+                <section class="box rnd-stage">
+                    <div class="af-estado" id="estado">
+                        <p class="af-nota"><span id="nota">–</span><sub id="octava"></sub></p>
+                        <svg id="dial" class="dial" viewBox="0 0 320 190" aria-hidden="true"></svg>
+                        <p class="af-cents" id="cents" aria-live="polite"></p>
+                        <p class="af-hz" id="hz"></p>
+                    </div>
+
+                    <div class="cuerdas" id="cuerdas"></div>
+
+                    <div class="rnd-controls">
+                        <button class="btn" id="btn-mic">🎤 Activar micrófono</button>
+                    </div>
+                    <p class="lec-ayuda">El sonido se analiza en tu dispositivo: no se graba ni se envía a ningún lado.</p>
+                </section>
+
+                <section class="box rnd-settings">
+                    <h2 class="box__title">Opciones</h2>
+
+                    <div class="opt">
+                        <span class="opt__label">Instrumento</span>
+                        <div class="seg seg--4" id="instrumento">
+                            <button data-v="cromatico">Cromático</button>
+                            <button data-v="guitarra">Guitarra</button>
+                            <button data-v="bajo">Bajo</button>
+                            <button data-v="ukelele">Ukelele</button>
+                        </div>
+                        <p class="opt__nota">Con un instrumento elegido, el afinador busca la cuerda más cercana. Tocá una cuerda en la pantalla para escuchar su nota.</p>
+                    </div>
+
+                    <div class="opt">
+                        <span class="opt__label">Nombres</span>
+                        <div class="seg" id="cifrado">
+                            <button data-v="latino">Do, Re, Mi</button>
+                            <button data-v="americano">C, D, E</button>
+                        </div>
+                    </div>
+
+                    <div class="opt">
+                        <span class="opt__label">Referencia: La = <strong id="a4">440</strong> Hz</span>
+                        <div class="tempo">
+                            <button class="icon-btn" data-a4="-1" aria-label="Bajar referencia">−</button>
+                            <button class="btn btn--ghost btn--small" id="a4-reset">Volver a 440</button>
+                            <button class="icon-btn" data-a4="1" aria-label="Subir referencia">+</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <script src="afinador.js"></script>
+    </body>
+</html>
