@@ -562,6 +562,166 @@ a {
     border: 1px solid var(--line);
 }
 
+/* ---------- Para practicar ---------- */
+.section--dark .section__lead {
+    color: rgba(245, 239, 227, 0.78);
+}
+
+.practice {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    margin-bottom: 3rem;
+}
+
+.demo {
+    background: #fbf8f1;
+    color: var(--ink);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    text-align: center;
+}
+
+.demo p {
+    margin: 0;
+}
+
+.demo__intro {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+}
+
+.demo__chords {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin: 1rem 0 1.2rem;
+}
+
+.demo__chords button {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font: 600 1rem var(--sans);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.demo__chords button:hover {
+    background: var(--paper-2);
+}
+
+.demo__chords button[aria-pressed="true"] {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--paper);
+}
+
+.demo button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.demo__name {
+    color: var(--ink-soft);
+}
+
+.demo__name strong {
+    font: 600 2.2rem/1 var(--serif);
+    color: var(--ink);
+    margin-right: 0.3rem;
+}
+
+.demo__diagram svg {
+    display: block;
+    width: min(260px, 100%);
+    margin: 0.8rem auto 0.4rem;
+}
+
+.demo .demo__pos {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+}
+
+.d-traste,
+.d-cuerda {
+    stroke: rgba(31, 27, 22, 0.4);
+    stroke-width: 1.5;
+}
+
+.d-cejuela {
+    stroke: var(--ink);
+    stroke-width: 6;
+}
+
+.d-dedo {
+    fill: var(--green);
+}
+
+.d-dedo.es-bajo {
+    fill: var(--accent);
+}
+
+.d-aire {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2.5;
+}
+
+.d-aire.es-bajo {
+    stroke: var(--accent);
+}
+
+.d-txt {
+    fill: #fff;
+    font: 700 12px var(--sans);
+}
+
+.d-x {
+    fill: var(--ink-soft);
+    font: 600 18px var(--sans);
+}
+
+.d-num {
+    fill: rgba(31, 27, 22, 0.45);
+    font: 600 13px var(--serif);
+}
+
+.d-num.is-usado {
+    fill: var(--ink);
+    font-weight: 700;
+}
+
+.apps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.apps li {
+    padding: 1.3rem 0;
+    border-top: 1px solid rgba(245, 239, 227, 0.2);
+}
+
+.apps li:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.apps h3 {
+    margin-bottom: 0.3em;
+}
+
+.apps p {
+    margin: 0;
+    max-width: 34rem;
+    color: rgba(245, 239, 227, 0.78);
+}
+
 /* ---------- Pasos ---------- */
 .steps {
     list-style: none;
@@ -595,6 +755,10 @@ a {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
+}
+
+.modes--two {
+    grid-template-columns: 1fr 1fr;
 }
 
 .mode {
@@ -920,6 +1084,7 @@ a {
 
     .steps,
     .modes,
+    .practice,
     .tools {
         grid-template-columns: 1fr;
     }
@@ -945,7 +1110,7 @@ a {
 }
 
 /* Menú hamburguesa: el menú completo no entra en pantallas medianas */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
     .nav-toggle {
         display: flex;
     }

@@ -3,31 +3,42 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Clases de guitarra, piano, bajo, ukelele y teclado en Recoleta</title>
+        <title>Música Recoleta · Clases de guitarra, piano, bajo, ukelele y teclado</title>
         <meta
             name="description"
-            content="Clases particulares de guitarra, piano, bajo, ukelele y teclado en Recoleta, CABA. También grabación en Reaper y partituras en MuseScore. Para chicos y grandes, presencial, a domicilio u online."
+            content="Clases particulares de guitarra, piano, bajo, ukelele y teclado en Recoleta, CABA, con herramientas online y material para practicar en casa. Para chicos y grandes: presencial, a domicilio u online."
         />
+        <!-- Lo que se ve al compartir el link por WhatsApp o redes -->
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="es_AR" />
+        <meta property="og:site_name" content="Música Recoleta" />
+        <meta property="og:title" content="Música Recoleta · Clases particulares" />
+        <meta
+            property="og:description"
+            content="Guitarra, piano, bajo, ukelele y teclado. Para chicos y grandes, en Recoleta, a domicilio u online."
+        />
+        <meta property="og:image" content="https://rafael-arrieta.github.io/compartir.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="styles.css" />
+        <link rel="stylesheet" href="styles.css?v=202612111206" />
     </head>
     <body>
         <header class="header">
             <div class="container header__inner">
                 <a href="#inicio" class="logo">
                     <span class="logo__mark" aria-hidden="true">♪</span>
-                    <span>Rafael Arrieta</span>
+                    <span>Música Recoleta</span>
                 </a>
                 <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
                     <span></span><span></span><span></span>
                 </button>
                 <nav class="nav" aria-label="Principal">
                     <a href="#instrumentos">Instrumentos</a>
+                    <a href="#practicar">Para practicar</a>
                     <a href="#grabacion">Grabación</a>
                     <a href="#clases">Las clases</a>
                     <a href="#sobre-mi">Sobre mí</a>
@@ -43,7 +54,7 @@
             <section class="hero" id="inicio">
                 <div class="container hero__inner">
                     <div class="hero__text">
-                        <p class="eyebrow">Clases particulares · Recoleta, CABA</p>
+                        <p class="eyebrow">Clases particulares con Rafael Arrieta</p>
                         <h1>
                             Clases de <em>guitarra</em>, <em>piano</em>, <em>bajo</em>,
                             <em>ukelele</em> y <em>teclado</em>.
@@ -51,12 +62,12 @@
                         <p class="hero__lead">
                             Individuales, para chicos y grandes, en Recoleta, a domicilio u online. Si
                             arrancás de cero o querés retomar lo que dejaste hace años, vamos armando el
-                            camino con la música que te gusta. Y si además querés grabar tus temas o
-                            escribir partituras, también lo vemos.
+                            camino con la música que te gusta. Y entre clase y clase tenés herramientas y
+                            material para practicar en casa.
                         </p>
                         <div class="hero__actions">
                             <a href="#contacto" class="btn">Coordinemos una clase</a>
-                            <a href="#instrumentos" class="btn btn--ghost">Ver instrumentos</a>
+                            <a href="#practicar" class="btn btn--ghost">Probá una herramienta</a>
                         </div>
                         <p class="hero__note">La primera clase es para conocernos y ver por dónde arrancar.</p>
                     </div>
@@ -65,7 +76,7 @@
                         <div class="record">
                             <div class="record__label">
                                 <span>lado A</span>
-                                <strong>Recoleta</strong>
+                                <strong>33 ⅓ rpm</strong>
                             </div>
                         </div>
                         <div class="keys">
@@ -202,6 +213,80 @@
                 </div>
             </section>
 
+            <!-- PARA PRACTICAR: herramientas del portal y material -->
+            <section class="section section--dark" id="practicar">
+                <div class="container">
+                    <div class="section__head">
+                        <p class="eyebrow">Entre clase y clase</p>
+                        <h2>En casa también tenés con qué practicar.</h2>
+                        <p class="section__lead">
+                            Cada alumno tiene su usuario en esta web, con herramientas que fui armando para
+                            las clases. Se abren en el navegador, en el celular o en la compu, sin instalar
+                            nada.
+                        </p>
+                    </div>
+
+                    <div class="practice">
+                        <div class="demo" id="demo">
+                            <p class="demo__intro">Probá una parte de la app de acordes</p>
+                            <div class="demo__chords" role="group" aria-label="Elegí un acorde"></div>
+                            <p class="demo__name" aria-live="polite"></p>
+                            <div class="demo__diagram"></div>
+                            <p class="demo__pos"></p>
+                            <button type="button" class="btn demo__play">▶ Escuchar</button>
+                        </div>
+
+                        <ul class="apps">
+                            <li>
+                                <h3>Acordes al azar</h3>
+                                <p>
+                                    Te va tirando acordes al tempo que elijas y te muestra la posición, los
+                                    dedos y la cejilla. Para guitarra, piano y ukelele.
+                                </p>
+                            </li>
+                            <li>
+                                <h3>Lectura de partitura</h3>
+                                <p>
+                                    Las notas aparecen en el pentagrama y las tocás a tiempo. Elegís las
+                                    figuras, la escala y cuántas notas a la vez.
+                                </p>
+                            </li>
+                            <li>
+                                <h3>Lectura de tablatura</h3>
+                                <p>
+                                    Lo mismo, en tablatura, para guitarra, bajo y ukelele. Elegís entre qué
+                                    trastes moverte y te marca con qué dedo pulsar.
+                                </p>
+                            </li>
+                            <li>
+                                <h3>Afinador</h3>
+                                <p>
+                                    Escucha con el micrófono y te dice si la cuerda está alta o baja. Sirve
+                                    para cualquier instrumento.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="modes modes--two">
+                        <div class="mode">
+                            <h3>Tu panel</h3>
+                            <p>
+                                Ahí ves cuándo es la próxima clase, qué quedó para practicar y las notas de
+                                lo que fuimos viendo.
+                            </p>
+                        </div>
+                        <div class="mode">
+                            <h3>Material didáctico</h3>
+                            <p>
+                                Apuntes y ejercicios que preparo para las clases. Los abrís desde tu panel
+                                cuando te sentás a tocar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- GRABACIÓN Y PARTITURAS -->
             <section class="section section--tint" id="grabacion">
                 <div class="container">
@@ -300,8 +385,9 @@
                             <span class="steps__num">03</span>
                             <h3>Tocás</h3>
                             <p>
-                                Desde la primera clase te llevás algo para practicar en casa. La idea es
-                                que se note el avance de una semana a la otra.
+                                Desde la primera clase te llevás algo para practicar en casa, y te queda
+                                anotado en tu panel. La idea es que se note el avance de una semana a la
+                                otra.
                             </p>
                         </li>
                     </ol>
@@ -384,6 +470,13 @@
                             <p>
                                 No. Si te interesa aprender, lo vemos. Si no, trabajamos con cifrado,
                                 tablatura y mucho oído.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>¿Cómo entro a las herramientas para practicar?</summary>
+                            <p>
+                                Cuando arrancás las clases te paso un usuario y una contraseña. Entrás por
+                                «Alumnos», acá arriba, desde el celular o la compu.
                             </p>
                         </details>
                         <details>
@@ -514,7 +607,7 @@
 
         <footer class="footer">
             <div class="container footer__inner">
-                <p>Rafael Arrieta · Clases de música en Recoleta, CABA</p>
+                <p>Música Recoleta · Clases con Rafael Arrieta en Recoleta, CABA</p>
                 <p><a href="alumnos/index.html">Portal de alumnos</a></p>
                 <p>© <span id="year"></span></p>
             </div>
@@ -535,6 +628,6 @@
             <span>Escribime</span>
         </a>
 
-        <script src="script.js"></script>
+        <script src="script.js?v=202612111206"></script>
     </body>
 </html>

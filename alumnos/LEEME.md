@@ -53,6 +53,19 @@ Si el repo se llama `TU-USUARIO.github.io`, la web queda directo en `https://TU-
 - Las contraseñas generadas (tipo `tambor-ceibo-lima-482`) son fuertes. Si ponés una a mano, que no sea corta.
 - Cuando venza el token: generá uno nuevo y en el panel tocá "Cargar un token nuevo". Los demás dispositivos lo toman solos.
 
+## Conectar el dominio musicarecoleta.ar
+
+NIC Argentina registra el dominio, pero no maneja los registros DNS: hace falta un servicio de DNS (Cloudflare tiene plan gratis).
+
+1. En Cloudflare: **agregar sitio** → `musicarecoleta.ar` → plan **Free**. Te da dos servidores de nombres.
+2. En NIC Argentina (Trámites a Distancia / nic.ar): entrá al dominio → **Delegar** → cargá esos dos servidores.
+3. En Cloudflare → **DNS**, con la nube en gris («Solo DNS»):
+   - Cuatro registros **A** con nombre `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+   - Un registro **CNAME** con nombre `www` hacia `rafael-arrieta.github.io`.
+4. Recién cuando eso responda: GitHub → repo del sitio → **Settings → Pages → Custom domain** → `musicarecoleta.ar` → Save, y después tildá **Enforce HTTPS**.
+
+No cargues el dominio en GitHub antes del paso 3: la dirección vieja redirige a la nueva y la web quedaría sin abrir.
+
 ## Créditos
 
 - Las digitaciones de guitarra y ukelele de la herramienta de acordes (`acordes-db.js`) salen de [chords-db](https://github.com/tombatossals/chords-db), con licencia MIT (la licencia va incluida al principio del archivo). La app las valida contra las notas de cada acorde y suma las formas de cejilla clásicas (forma de Mi y de La); cuando falta alguna (por ejemplo, ciertas inversiones), la calcula y le asigna los dedos.
