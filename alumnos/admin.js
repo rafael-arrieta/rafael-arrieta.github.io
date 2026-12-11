@@ -3,6 +3,9 @@ const acciones = document.getElementById("acciones");
 const btnPublicar = document.getElementById("btn-publicar");
 const estado = document.getElementById("estado");
 const TOKEN_GUARDADO = "portal-admin-token";
+// El token también va al repo de datos, cifrado con la contraseña del profe,
+// para poder entrar desde cualquier dispositivo solo con la contraseña.
+const ACCESO = "acceso.json";
 
 let token = null;
 let maestra = null; // contraseña del profe
@@ -55,8 +58,9 @@ async function copiar(texto, mensaje = "Copiado") {
     }
 }
 
+// Dirección de la carpeta del portal, sin importar si se entró como admin, admin.html o con parámetros.
 function urlPortal() {
-    return location.href.replace(/admin\.html.*$/, "");
+    return new URL("./", location.href).href;
 }
 
 // Cada cambio queda en memoria hasta que tocás "Publicar cambios".
@@ -86,10 +90,25 @@ function iniciar() {
     mostrarIngreso();
 }
 
-function mostrarIngreso() {
+async function mostrarIngreso(conToken = false) {
     acciones.hidden = true;
     raiz.classList.remove("admin");
-    const guardado = localStorage.getItem(TOKEN_GUARDADO);
+    // Primero la copia del repo (siempre la más nueva); si no se puede leer, la de este dispositivo.
+    let guardado = null;
+    let delRepo = false;
+    if (!conToken) {
+        raiz.replaceChildren(el("p", { class: "loading" }, "Cargando…"));
+        try {
+            guardado = await leerJSON(ACCESO);
+            delRepo = !!guardado;
+        } catch {
+            guardado = null;
+        }
+        if (!guardado) {
+            const local = localStorage.getItem(TOKEN_GUARDADO);
+            if (local) guardado = JSON.parse(local);
+        }
+    }
     const inToken = el("input", { type: "password", name: "token", required: true, autocomplete: "off" });
     const inClave = el("input", { type: "password", name: "clave", required: true, autocomplete: "current-password" });
     const inRepetir = el("input", { type: "password", name: "repetir", required: true, autocomplete: "new-password" });
@@ -106,7 +125,7 @@ function mostrarIngreso() {
                 boton.textContent = "Entrando…";
                 error.hidden = true;
                 try {
-                    await ingresar(guardado, inToken.value.trim(), inClave.value, inRepetir.value);
+                    await ingresar(guardado, delRepo, inToken.value.trim(), inClave.value, inRepetir.value);
                 } catch (err) {
                     error.textContent = err.message;
                     error.hidden = false;
@@ -119,7 +138,7 @@ function mostrarIngreso() {
             el(
                 "div",
                 { class: "notice" },
-                "Primera vez en este dispositivo: pegá tu token de GitHub. Queda guardado acá, cifrado con tu contraseña."
+                "Pegá tu token de GitHub. Se guarda cifrado con tu contraseña: después entrás desde cualquier dispositivo solo con la contraseña."
             ),
         !guardado && campo("Token de GitHub", inToken),
         campo("Contraseña del profe", inClave),
@@ -132,14 +151,9 @@ function mostrarIngreso() {
                 {
                     type: "button",
                     class: "link-btn",
-                    onclick: () => {
-                        if (confirm("¿Olvidar el token en este dispositivo? Lo vas a tener que pegar de nuevo.")) {
-                            localStorage.removeItem(TOKEN_GUARDADO);
-                            mostrarIngreso();
-                        }
-                    },
+                    onclick: () => mostrarIngreso(true),
                 },
-                "Usar otro token u olvidar este dispositivo"
+                "Cargar un token nuevo (por ejemplo, si venció)"
             )
     );
 
@@ -158,10 +172,10 @@ function mostrarIngreso() {
     );
 }
 
-async function ingresar(guardado, tokenNuevo, clave, repetir) {
+async function ingresar(guardado, delRepo, tokenNuevo, clave, repetir) {
     if (guardado) {
         try {
-            token = (await descifrar(JSON.parse(guardado), clave)).token;
+            token = (await descifrar(guardado, clave)).token;
         } catch {
             throw new Error("Contraseña incorrecta.");
         }
@@ -178,7 +192,14 @@ async function ingresar(guardado, tokenNuevo, clave, repetir) {
         token = tokenNuevo;
     }
 
-    const sobre = await leerJSON("admin.json", token);
+    let sobre;
+    try {
+        sobre = await leerJSON("admin.json", token);
+    } catch (e) {
+        token = null;
+        if (/401/.test(e.message)) throw new Error("El token de GitHub venció o fue borrado. Tocá «Cargar un token nuevo».");
+        throw e;
+    }
     if (sobre) {
         try {
             db = await descifrar(sobre, clave);
@@ -190,7 +211,16 @@ async function ingresar(guardado, tokenNuevo, clave, repetir) {
         db = { alumnos: [], general: [], publicados: [] };
     }
 
-    if (!guardado) localStorage.setItem(TOKEN_GUARDADO, JSON.stringify(await cifrar({ token }, clave)));
+    const sobreToken = guardado || (await cifrar({ token }, clave));
+    localStorage.setItem(TOKEN_GUARDADO, JSON.stringify(sobreToken));
+    // Copia en el repo para los otros dispositivos (si falta o si cargaste un token nuevo).
+    try {
+        if (!delRepo) {
+            await commitArchivos(token, { [ACCESO]: JSON.stringify(sobreToken) }, "Acceso del profe (token cifrado)");
+        }
+    } catch (e) {
+        console.warn("No se pudo guardar el acceso para otros dispositivos", e);
+    }
     maestra = clave;
     acciones.hidden = false;
     sucio = false;

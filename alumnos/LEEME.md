@@ -37,7 +37,7 @@ Si el repo se llama `TU-USUARIO.github.io`, la web queda directo en `https://TU-
 1. Entrá a `.../alumnos/admin.html`.
 2. Pegá el token y elegí tu **contraseña de profe** (dos veces).
    **Guardala bien**: si la perdés, los datos no se pueden recuperar (están cifrados con ella).
-3. En otro dispositivo (el celu, por ejemplo) te va a pedir el token de nuevo la primera vez.
+3. En cualquier otro dispositivo (el celu, por ejemplo) entrás solo con la contraseña: el token queda guardado en el repo de datos (`acceso.json`), cifrado con ella. Por eso conviene que sea larga (12 caracteres o más).
 
 ## 6. Uso diario
 
@@ -51,4 +51,4 @@ Si el repo se llama `TU-USUARIO.github.io`, la web queda directo en `https://TU-
 - El material va como **link** (Drive con "Cualquier persona con el enlace", YouTube, etc.). No se suben archivos al repo.
 - Cuando el alumno tilda una tarea, se guarda en su dispositivo. Vos no lo ves.
 - Las contraseñas generadas (tipo `tambor-ceibo-lima-482`) son fuertes. Si ponés una a mano, que no sea corta.
-- Cuando venza el token: generá uno nuevo y en el panel tocá "Usar otro token u olvidar este dispositivo".
+- Cuando venza el token: generá uno nuevo y en el panel tocá "Cargar un token nuevo". Los demás dispositivos lo toman solos.
